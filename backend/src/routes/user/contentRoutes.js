@@ -9,6 +9,7 @@ const {
   listContentsSchema,
   paramsWithId,
   updateContentSchema,
+  verifySpecsSchema,
 } = require('../../validations/contentValidation');
 
 const router = express.Router();
@@ -19,8 +20,10 @@ router.get('/', validate(listContentsSchema, 'query'), contentController.listCon
 router.get('/trash', validate(listContentsSchema, 'query'), contentController.listTrash);
 router.post('/generate', validate(generateContentSchema), contentController.generateContent);
 router.post('/', validate(createContentSchema), contentController.createContent);
+router.get('/spec-products', contentController.listSpecProducts);
 router.get('/:id', validate(paramsWithId, 'params'), contentController.getContent);
 router.patch('/:id', validate({ params: paramsWithId, body: updateContentSchema }), contentController.updateContent);
+router.post('/:id/verify-specs', validate({ params: paramsWithId, body: verifySpecsSchema }), contentController.verifySpecs);
 router.delete('/:id', validate(paramsWithId, 'params'), contentController.deleteContent);
 router.patch('/:id/restore', validate(paramsWithId, 'params'), contentController.restoreContent);
 router.delete('/:id/permanent', validate(paramsWithId, 'params'), contentController.permanentDeleteContent);

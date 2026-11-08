@@ -101,6 +101,7 @@ vi.mock('@/services/contentService', async (importOriginal) => {
       generate: vi.fn(),
       create: vi.fn(),
       update: vi.fn(),
+      listSpecProducts: async () => [],
     },
   };
 });

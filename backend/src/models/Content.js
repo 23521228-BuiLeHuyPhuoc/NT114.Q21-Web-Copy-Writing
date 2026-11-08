@@ -7,6 +7,21 @@ function countWords(text) {
     .filter(Boolean).length;
 }
 
+const specResultSchema = new mongoose.Schema(
+  {
+    claim: { type: String, default: '' },
+    attribute: { type: String, default: '' },
+    label: { type: String, enum: ['DUNG', 'SAI', 'LECH', 'CHUA_DU'], default: 'CHUA_DU' },
+    sources: {
+      type: [{ _id: false, id: { type: String, default: '' }, text: { type: String, default: '' } }],
+      default: [],
+    },
+    quote: { type: String, default: '' },
+    reason: { type: String, default: '' },
+  },
+  { _id: false },
+);
+
 const contentSchema = new mongoose.Schema(
   {
     userId: {
@@ -118,6 +133,18 @@ const contentSchema = new mongoose.Schema(
     },
     plagiarismCheckedAt: {
       type: Date,
+      default: null,
+    },
+    specVerification: {
+      type: new mongoose.Schema(
+        {
+          productId: { type: String, required: true, trim: true },
+          results: { type: [specResultSchema], default: [] },
+          verifiedAt: { type: Date, default: null },
+          verifierVersion: { type: String, default: '' },
+        },
+        { _id: false },
+      ),
       default: null,
     },
     isDeleted: {

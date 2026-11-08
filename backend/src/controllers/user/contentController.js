@@ -1,4 +1,5 @@
 const contentService = require('../../services/contentService');
+const specVerificationService = require('../../services/specVerificationService');
 const asyncHandler = require('../../utils/asyncHandler');
 
 const listContents = asyncHandler(async (req, res) => {
@@ -90,7 +91,33 @@ const generateContent = asyncHandler(async (req, res) => {
   });
 });
 
+const verifySpecs = asyncHandler(async (req, res) => {
+  const specVerification = await specVerificationService.verifySpecs(
+    req.user._id,
+    req.params.id,
+    req.body.productId,
+  );
+
+  return res.status(200).json({
+    success: true,
+    message: 'Specs verified',
+    data: { specVerification: contentService.serializeSpecVerification(specVerification) },
+  });
+});
+
+const listSpecProducts = asyncHandler(async (req, res) => {
+  const items = await specVerificationService.listProductSamples();
+
+  return res.status(200).json({
+    success: true,
+    message: 'OK',
+    data: { items },
+  });
+});
+
 module.exports = {
+  verifySpecs,
+  listSpecProducts,
   listContents,
   listTrash,
   getContent,

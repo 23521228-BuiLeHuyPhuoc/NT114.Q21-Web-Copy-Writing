@@ -10,6 +10,7 @@ import {
   Pencil,
   RefreshCw,
   Save,
+  ShieldCheck,
   ThumbsDown,
   ThumbsUp,
 } from 'lucide-react';
@@ -18,7 +19,8 @@ import { Markdown } from '@/app/components/common/Markdown';
 import { looksLikeHtml, sanitizeHtml } from '@/lib/richText';
 import { tinymceBaseInit, tinymceEditorProps } from '@/lib/tinymce';
 import { EDITORIAL_EDITOR_CONTENT_STYLE } from '@/lib/editorialContentStyles';
-import type { GeneratedPlagiarism } from '@/services/contentService';
+import type { GeneratedPlagiarism, SpecProduct, SpecVerification } from '@/services/contentService';
+import { SpecVerificationPanel } from '@/app/components/generator/SpecVerificationPanel';
 import { EditorialEmptyState } from '@/app/components/EditorialArtwork';
 
 interface Props {
@@ -36,6 +38,11 @@ interface Props {
   onSave: (text: string) => void;
   onDownload: (text: string) => void;
   onRegenerate: () => void;
+  specProducts?: SpecProduct[];
+  specProductsError?: boolean;
+  isVerifyingSpecs?: boolean;
+  specVerification?: SpecVerification | null;
+  onVerifySpecs?: (text: string, productId: string) => void;
 }
 
 function countWords(text: string) {
@@ -61,8 +68,14 @@ export function GeneratorResults({
   onSave,
   onDownload,
   onRegenerate,
+  specProducts = [],
+  specProductsError = false,
+  isVerifyingSpecs = false,
+  specVerification = null,
+  onVerifySpecs,
 }: Props) {
   const [viewMode, setViewMode] = useState<'edit' | 'preview'>('preview');
+  const [specProductId, setSpecProductId] = useState('');
   const activeResult = results[selectedResult] || '';
   const activeQuality = Number.isFinite(qualityScores[selectedResult]) ? qualityScores[selectedResult] : 0;
 
@@ -145,6 +158,32 @@ export function GeneratorResults({
                       </div>
                     )}
                     <span className="text-xs text-muted-foreground">{countWords(activeResult)} từ</span>
+                    {onVerifySpecs && (
+                      <div className="flex flex-wrap items-center gap-2">
+                        <select
+                          aria-label="Mẫu sản phẩm để kiểm chứng"
+                          className="h-8 max-w-56 border border-border bg-card px-2 text-xs"
+                          value={specProductId}
+                          disabled={isSaving || isVerifyingSpecs}
+                          onChange={(event) => setSpecProductId(event.target.value)}
+                        >
+                          <option value="">
+                            {specProductsError ? 'Không tải được danh sách mẫu' : 'Chọn mẫu sản phẩm'}
+                          </option>
+                          {specProducts.map(product => (
+                            <option key={product.id} value={product.id}>{product.name}</option>
+                          ))}
+                        </select>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          disabled={!specProductId || isSaving || isVerifyingSpecs}
+                          onClick={() => onVerifySpecs(activeResult, specProductId)}
+                        >
+                          <ShieldCheck className="w-4 h-4 mr-1" /> {isVerifyingSpecs ? 'Đang kiểm chứng...' : 'Kiểm chứng thông số'}
+                        </Button>
+                      </div>
+                    )}
                   </div>
                   <div className="flex flex-wrap items-center gap-1">
                     <div className="mr-1 flex flex-wrap items-center gap-1 border border-border bg-muted p-0.5">
@@ -223,6 +262,12 @@ export function GeneratorResults({
                     <RefreshCw className="w-4 h-4 mr-1" /> Tạo lại
                   </Button>
                 </div>
+
+                {specVerification && (
+                  <div className="mt-4">
+                    <SpecVerificationPanel verification={specVerification} />
+                  </div>
+                )}
               </Card>
             )}
           </>

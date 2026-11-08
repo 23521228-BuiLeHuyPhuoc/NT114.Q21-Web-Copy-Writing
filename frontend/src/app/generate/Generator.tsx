@@ -26,7 +26,7 @@ import { ProductInfoForm } from '@/app/components/generator/ProductInfoForm';
 import { AdvancedSettings, type ContentLength } from '@/app/components/generator/AdvancedSettings';
 import { GeneratorResults } from '@/app/components/generator/GeneratorResults';
 import { EditorialGlyph } from '@/app/components/EditorialArtwork';
-import { useCreateContent, useGenerateContent, useUpdateContent } from '@/hooks/queries/useContents';
+import { useCreateContent, useGenerateContent, useSpecProducts, useUpdateContent, useVerifySpecs } from '@/hooks/queries/useContents';
 import { persistGeneratedContent } from './persistGeneratedContent';
 import { useProjects } from '@/hooks/queries/useProjects';
 import { useTemplates } from '@/hooks/queries/useTemplates';
@@ -36,7 +36,7 @@ import { useMyBilling } from '@/hooks/queries/useBilling';
 import { scoreGeneratedContent } from '@/lib/contentQuality';
 import { resolveGeneratorIcon, resolveToneIcon } from '@/lib/generatorOptionIcons';
 import { formatGeneratedCopyForTinyMce, htmlToPlainText } from '@/lib/richText';
-import type { GeneratedPlagiarism } from '@/services/contentService';
+import type { GeneratedPlagiarism, SpecVerification } from '@/services/contentService';
 
 const VERSION_ICON_PREFIX = String.raw`(?:[\u2600-\u27BF\u{1F300}-\u{1FAFF}]\uFE0F?\s*)*`;
 const VERSION_HEADER_PREFIX = String.raw`(?:#{1,4}\s*)?(?:[-*]\s*)?(?:\*\*)?\s*${VERSION_ICON_PREFIX}`;
@@ -222,6 +222,7 @@ export function CustomerGenerator() {
   const generateContent = useGenerateContent();
   const createContent = useCreateContent();
   const updateContent = useUpdateContent();
+  const verifySpecs = useVerifySpecs();
   const { data: templates = [], isLoading: templatesLoading } = useTemplates();
   const { data: projects = [], isLoading: projectsLoading } = useProjects({ limit: 50 });
   const { data: generateOptions } = useGenerateOptions();
@@ -254,6 +255,9 @@ export function CustomerGenerator() {
   const [savedItems, setSavedItems] = useState<string[]>([]);
   const [originalGeneratedContentId, setOriginalGeneratedContentId] = useState<string | null>(null);
   const [savedVersionIds, setSavedVersionIds] = useState<Record<number, string>>({});
+  const [specVerifications, setSpecVerifications] = useState<Record<number, SpecVerification>>({});
+  const [isVerifyingSpecs, setIsVerifyingSpecs] = useState(false);
+  const specProducts = useSpecProducts(results.length > 0);
   const isSavingRef = useRef(false);
   const [selectedTemplateId, setSelectedTemplateId] = useState('');
   const [selectedProjectId, setSelectedProjectId] = useState('');
@@ -504,6 +508,7 @@ export function CustomerGenerator() {
       setLatency(Math.round((Date.now() - startTime) / 100) / 10);
       setOriginalGeneratedContentId(result.content.id || null);
       setSavedVersionIds({});
+      setSpecVerifications({});
       if (plagiarismSimilarity >= 35) {
         toast.error(`Nội dung có nguy cơ đạo văn ${Math.round(plagiarismSimilarity)}%, điểm chất lượng đã bị giảm.`);
       } else {
@@ -581,6 +586,57 @@ export function CustomerGenerator() {
     }
   };
 
+  // Chỉ kiểm phiên bản đang chọn: chưa có bài riêng thì lưu trước (không điều hướng), rồi kiểm theo mã bài riêng đó.
+  const handleVerifySpecs = async (text: string, productId: string) => {
+    if (isSavingRef.current || createContent.isPending || updateContent.isPending || verifySpecs.isPending || isGenerating) {
+      return;
+    }
+    isSavingRef.current = true;
+
+    const targetVersionIndex = selectedResult;
+    const plainText = htmlToPlainText(text).trim();
+
+    if (!plainText) {
+      isSavingRef.current = false;
+      toast.error('Không có nội dung để kiểm chứng');
+      return;
+    }
+    setIsVerifyingSpecs(true);
+
+    try {
+      const saved = await persistGeneratedContent({
+        existingArticleId: savedVersionIds[targetVersionIndex] || null,
+        rawHtml: text,
+        createPayload: {
+          title: buildTitleFromText(copyType, plainText),
+          prompt: buildPrompt(),
+          type: copyType,
+          tone,
+          language: 'vi',
+          modelUsed: effectiveModel || model,
+          tags: [industry].filter(Boolean),
+          templateId: selectedTemplateId || null,
+          projectId: selectedProjectId || null,
+        },
+        updateContentFn: updateContent.mutateAsync,
+        createContentFn: createContent.mutateAsync,
+      });
+
+      setSavedVersionIds(prev => ({ ...prev, [targetVersionIndex]: saved.id }));
+
+      const specVerification = await verifySpecs.mutateAsync({ id: saved.id, productId });
+      setSpecVerifications(prev => ({ ...prev, [targetVersionIndex]: specVerification }));
+      toast.success('Đã kiểm chứng thông số!');
+    } catch (error) {
+      const message = (error as { response?: { data?: { message?: string } } })?.response?.data?.message
+        || (error instanceof Error ? error.message : 'Không thể kiểm chứng thông số');
+      toast.error(message);
+    } finally {
+      isSavingRef.current = false;
+      setIsVerifyingSpecs(false);
+    }
+  };
+
   const handleDownload = (text: string) => {
     const blob = new Blob([htmlToPlainText(text)], { type: 'text/plain' });
     const a = document.createElement('a');
@@ -605,6 +661,12 @@ export function CustomerGenerator() {
   const handleResultChange = (i: number, value: string) => {
     const qualityKeywords = buildQualityKeywords(productName, keywords, targetAudience, additionalContext);
     setResults(prev => prev.map((item, index) => (index === i ? value : item)));
+    // Nội dung đã sửa thì kết quả kiểm chứng cũ không còn khớp.
+    setSpecVerifications(prev => {
+      if (!(i in prev)) return prev;
+      const { [i]: _stale, ...rest } = prev;
+      return rest;
+    });
     setQualityScores(prev => prev.map((score, index) => (index === i
       ? scoreGeneratedContent({
         text: value,
@@ -719,7 +781,7 @@ export function CustomerGenerator() {
                 </div>
               </details>
 
-              <GeneratorResults isGenerating={isGenerating} isSaving={createContent.isPending || updateContent.isPending} streamText={streamText} results={results} selectedResult={selectedResult} qualityScores={qualityScores} plagiarism={plagiarism} variations={variations} onSelectResult={setSelectedResult} onResultChange={handleResultChange} onCopy={handleCopy} onSave={handleSave} onDownload={handleDownload} onRegenerate={handleGenerate} />
+              <GeneratorResults isGenerating={isGenerating} isSaving={createContent.isPending || updateContent.isPending} streamText={streamText} results={results} selectedResult={selectedResult} qualityScores={qualityScores} plagiarism={plagiarism} variations={variations} onSelectResult={setSelectedResult} onResultChange={handleResultChange} onCopy={handleCopy} onSave={handleSave} onDownload={handleDownload} onRegenerate={handleGenerate} specProducts={specProducts.data || []} specProductsError={specProducts.isError} isVerifyingSpecs={isVerifyingSpecs} specVerification={specVerifications[selectedResult] || null} onVerifySpecs={handleVerifySpecs} />
 
               {savedVersionIds[selectedResult] && !isGenerating && (
                 <Card className="flex flex-col gap-3 border-l-4 border-l-success p-4 sm:flex-row sm:items-center sm:justify-between">

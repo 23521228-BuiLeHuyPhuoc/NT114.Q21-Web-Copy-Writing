@@ -73,7 +73,12 @@ const generateContentSchema = Joi.object({
   projectId: optionalObjectId,
 });
 
+const verifySpecsSchema = Joi.object({
+  productId: Joi.string().trim().min(1).max(120).required(),
+});
+
 module.exports = {
+  verifySpecsSchema,
   paramsWithId,
   listContentsSchema,
   createContentSchema,

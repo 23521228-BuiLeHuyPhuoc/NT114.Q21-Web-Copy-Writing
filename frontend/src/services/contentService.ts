@@ -53,6 +53,31 @@ export interface UpdateContentPayload {
   projectId?: string | null;
 }
 
+export type SpecLabel = 'DUNG' | 'SAI' | 'LECH' | 'CHUA_DU';
+
+export interface SpecVerificationResult {
+  claim: string;
+  attribute: string;
+  label: SpecLabel;
+  sources: { id: string; text: string }[];
+  quote: string;
+  reason: string;
+}
+
+export interface SpecVerification {
+  productId: string;
+  results: SpecVerificationResult[];
+  verifiedAt: string | null;
+  verifierVersion: string;
+}
+
+export interface SpecProduct {
+  id: string;
+  name: string;
+  group: string;
+  brand: string;
+}
+
 interface BackendContent {
   id?: string;
   _id?: string;
@@ -77,6 +102,7 @@ interface BackendContent {
   plagiarismCheckStatus?: UiContent['plagiarismCheckStatus'];
   plagiarismReportId?: string | null;
   plagiarismCheckedAt?: string | null;
+  specVerification?: SpecVerification | null;
   isDeleted?: boolean;
   deletedAt?: string | null;
   projectId?: string | null;
@@ -128,6 +154,7 @@ export interface UiContent {
   plagiarismCheckStatus: 'not_checked' | 'processing' | 'completed' | 'failed';
   plagiarismReportId: string | null;
   plagiarismCheckedAt: string | null;
+  specVerification?: SpecVerification | null;
   tokens: number;
   latency: string;
   tone: string;
@@ -233,6 +260,7 @@ function normalizeContent(item: BackendContent): UiContent {
     plagiarismCheckStatus: item.plagiarismCheckStatus || 'not_checked',
     plagiarismReportId: item.plagiarismReportId || null,
     plagiarismCheckedAt: item.plagiarismCheckedAt || null,
+    specVerification: item.specVerification || null,
     tokens: 0,
     latency: '0s',
     tone: item.tone || '',
@@ -348,6 +376,22 @@ export const contentService = {
     const results = await Promise.allSettled(ids.map(id => api.delete(`/contents/${id}/permanent`)));
     const rejected = results.find(result => result.status === 'rejected');
     if (rejected?.status === 'rejected') throw rejected.reason;
+  },
+
+  async listSpecProducts() {
+    const response = await api.get<{ data?: { items?: SpecProduct[] } }>('/contents/spec-products');
+    return response.data.data?.items || [];
+  },
+
+  async verifySpecs(id: string, productId: string) {
+    const response = await api.post<{ data?: { specVerification?: SpecVerification } }>(
+      `/contents/${id}/verify-specs`,
+      { productId },
+      { timeout: 70000 },
+    );
+    const specVerification = response.data.data?.specVerification;
+    if (!specVerification) throw new Error('Invalid spec verification response');
+    return specVerification;
   },
 
   async generate(payload: GenerateContentPayload): Promise<GenerateContentResult> {

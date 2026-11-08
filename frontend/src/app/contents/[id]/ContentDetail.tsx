@@ -27,6 +27,7 @@ import { htmlToPlainText, looksLikeHtml, sanitizeHtml } from '@/lib/richText';
 import { tinymceBaseInit, tinymceEditorProps } from '@/lib/tinymce';
 import { EDITORIAL_EDITOR_CONTENT_STYLE } from '@/lib/editorialContentStyles';
 import { EditorialEmptyState } from '@/app/components/EditorialArtwork';
+import { SpecVerificationPanel } from '@/app/components/generator/SpecVerificationPanel';
 
 export function CustomerContentDetail() {
   const { id } = useParams();
@@ -272,6 +273,12 @@ export function CustomerContentDetail() {
                 </div>
               )}
             </Card>
+
+            {content.specVerification && (
+              <Card className="p-6">
+                <SpecVerificationPanel verification={content.specVerification} />
+              </Card>
+            )}
 
             <Card className="p-6">
               <h3 className="font-semibold text-foreground mb-4">Phiên bản</h3>

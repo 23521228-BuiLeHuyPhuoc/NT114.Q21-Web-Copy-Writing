@@ -15,6 +15,7 @@ export const contentKeys = {
   list: (params?: ContentListParams) => [...contentKeys.all, 'list', params ?? {}] as const,
   trash: (params?: ContentListParams) => [...contentKeys.all, 'trash', params ?? {}] as const,
   detail: (id: string) => [...contentKeys.all, 'detail', id] as const,
+  specProducts: () => [...contentKeys.all, 'spec-products'] as const,
 };
 
 export function useContents(params?: ContentListParams) {
@@ -37,6 +38,27 @@ export function useContent(id: string) {
     queryKey: contentKeys.detail(id),
     queryFn: () => contentService.get(id),
     enabled: !!id,
+  });
+}
+
+export function useSpecProducts(enabled = true) {
+  return useQuery({
+    queryKey: contentKeys.specProducts(),
+    queryFn: () => contentService.listSpecProducts(),
+    enabled,
+    staleTime: 5 * 60 * 1000,
+    retry: false,
+  });
+}
+
+export function useVerifySpecs() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ id, productId }: { id: string; productId: string }) => contentService.verifySpecs(id, productId),
+    onSuccess: (_result, { id }) => {
+      queryClient.invalidateQueries({ queryKey: contentKeys.detail(id) });
+    },
   });
 }
 

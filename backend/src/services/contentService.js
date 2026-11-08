@@ -199,6 +199,24 @@ function toId(value) {
   return value ? value.toString() : null;
 }
 
+function serializeSpecVerification(specVerification) {
+  if (!specVerification) return null;
+
+  return {
+    productId: specVerification.productId,
+    results: (specVerification.results || []).map(item => ({
+      claim: item.claim,
+      attribute: item.attribute,
+      label: item.label,
+      sources: (item.sources || []).map(source => ({ id: source.id, text: source.text })),
+      quote: item.quote,
+      reason: item.reason,
+    })),
+    verifiedAt: specVerification.verifiedAt,
+    verifierVersion: specVerification.verifierVersion,
+  };
+}
+
 function serializeContent(content, modelDisplayNames = new Map()) {
   const modelUsed = content.modelUsed;
 
@@ -226,6 +244,7 @@ function serializeContent(content, modelDisplayNames = new Map()) {
     plagiarismCheckStatus: content.plagiarismCheckStatus || 'not_checked',
     plagiarismReportId: toId(content.plagiarismReportId),
     plagiarismCheckedAt: content.plagiarismCheckedAt,
+    specVerification: serializeSpecVerification(content.specVerification),
     isDeleted: Boolean(content.isDeleted),
     deletedAt: content.deletedAt,
     createdAt: content.createdAt,
@@ -418,6 +437,7 @@ async function updateContent(userId, id, payload) {
     content.plagiarismCheckStatus = 'not_checked';
     content.plagiarismReportId = null;
     content.plagiarismCheckedAt = null;
+    content.specVerification = null;
   }
   if (payload.type !== undefined) content.type = payload.type;
   if (payload.tone !== undefined) content.tone = payload.tone;
@@ -813,6 +833,7 @@ async function generateContent(userId, payload) {
 
 module.exports = {
   serializeContent,
+  serializeSpecVerification,
   serializeUsage,
   listContents,
   listTrashContents,
