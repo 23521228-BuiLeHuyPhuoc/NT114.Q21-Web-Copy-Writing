@@ -31,7 +31,7 @@ jobs:
       FRONTEND_URL: ${{ vars.FRONTEND_URL || 'https://nt-114-q21-web-copy-writing.vercel.app' }}
       BACKEND_URL: ${{ vars.BACKEND_URL || 'https://nt-114-q21-web-copy-writing-gwm1.vercel.app' }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Smoke test deployment
         run: bash scripts/ci/verify-deployment.sh

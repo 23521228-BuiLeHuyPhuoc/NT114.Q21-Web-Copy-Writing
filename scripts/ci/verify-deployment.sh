@@ -22,17 +22,21 @@ is_preview=false
 
 # check NAME URL EXPECTED_TEXT
 check() {
-  local name=$1 url=$2 expect=$3 status body i
+  local name=$1 url=$2 expect=$3 status final result body i
   body=$(mktemp)
   for ((i = 1; i <= attempts; i++)); do
-    status=$(curl -sS -L -o "$body" -w '%{http_code}' --max-time 30 "$url" 2>/dev/null) || status=000
-    if [[ $status == 200 ]] && grep -qF -- "$expect" "$body"; then
+    result=$(curl -sS -L -o "$body" -w '%{http_code} %{url_effective}' --max-time 30 "$url" 2>/dev/null) || result="000 $url"
+    status=${result%% *}
+    final=${result#* }
+    if [[ $status == 200 && $final != https://vercel.com/* ]] && grep -qF -- "$expect" "$body"; then
       echo "ok    $name: $url -> 200"
       echo "| $name | \`$url\` | ✅ 200 |" >> "$summary"
       rm -f "$body"
       return 0
     fi
-    if [[ $is_preview == true && ( $status == 401 || $status == 403 ) ]]; then
+    # Vercel Deployment Protection answers 401/403, or redirects to vercel.com/sso-api -> login.
+    if [[ $final == https://vercel.com/* ]]; then status="$status (redirected to vercel.com sign-in)"; fi
+    if [[ $is_preview == true && ( $status == 401 || $status == 403 || $final == https://vercel.com/* ) ]]; then
       echo "::notice title=$name not checked::$url is behind Vercel Deployment Protection (HTTP $status)."
       echo "| $name | \`$url\` | ⏭️ protected ($status) |" >> "$summary"
       rm -f "$body"
