@@ -1,0 +1,37 @@
+name: CD
+
+# Vercel's Git integration builds and deploys both projects on every push:
+#   main         -> Production (frontend + backend)
+#   other branch -> Preview
+# Vercel reports each finished deployment back to GitHub as a deployment
+# status. This workflow picks that up and checks the deployed site is healthy.
+# Run it by hand (Actions -> CD -> Run workflow) to check production at any time.
+on:
+  deployment_status:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cd-${{ github.event.deployment.environment || 'manual' }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Verify ${{ github.event.deployment.environment || 'Production (manual)' }}
+    if: github.event_name == 'workflow_dispatch' || github.event.deployment_status.state == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      ENVIRONMENT: ${{ github.event.deployment.environment || 'Production' }}
+      DEPLOY_URL: ${{ github.event.deployment_status.environment_url }}
+      # Stable production domains. Override them with repository variables
+      # (Settings -> Secrets and variables -> Actions -> Variables) if they change.
+      FRONTEND_URL: ${{ vars.FRONTEND_URL || 'https://nt-114-q21-web-copy-writing.vercel.app' }}
+      BACKEND_URL: ${{ vars.BACKEND_URL || 'https://nt-114-q21-web-copy-writing-gwm1.vercel.app' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Smoke test deployment
+        run: bash scripts/ci/verify-deployment.sh
