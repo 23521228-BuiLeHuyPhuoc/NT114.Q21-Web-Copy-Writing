@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { displayContentTitle } from '@/lib/contentTitle';
 import { Layout } from '@/app/components/Layout';
 import { Card } from '@/app/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/app/components/ui/avatar';
@@ -80,23 +81,22 @@ export function AdminDashboard() {
   return (
     <Layout>
       <div className="mx-auto max-w-[1500px] p-4 md:p-7 lg:p-9">
-        <div className="mb-6 border-b-2 border-foreground pb-5">
-          <p className="editorial-kicker mb-3 text-primary">Editorial Operations</p>
+        <div className="mb-6 border-b border-border pb-5">
           <h1 className="studio-page-title text-foreground">Tổng quan hệ thống</h1>
           <p className="mt-3 text-sm leading-7 text-muted-foreground">Dữ liệu vận hành, sử dụng model và nội dung gần đây từ hệ thống CopyPro.</p>
         </div>
 
         {loading ? (
-          <Card className="paper-noise border-2 border-foreground p-16 text-center text-sm text-muted-foreground">Đang tải dữ liệu vận hành...</Card>
+          <Card className="border border-border p-16 text-center text-sm text-muted-foreground">Đang tải dữ liệu vận hành...</Card>
         ) : (
           <>
-            <div className="mb-8 grid border-l border-t border-foreground md:grid-cols-2 lg:grid-cols-4">
+            <div className="mb-8 grid border-l border-t border-border md:grid-cols-2 lg:grid-cols-4">
               {statCards.map((stat) => {
                 const Icon = stat.icon;
                 return (
-                  <div key={stat.label} className="border-b border-r border-foreground bg-card p-5">
+                  <div key={stat.label} className="border-b border-r border-border bg-card p-5">
                     <div className="flex items-center justify-between mb-4">
-                      <div className={`${stat.color} border border-foreground p-2.5`}>
+                      <div className={`${stat.color} border border-border p-2.5`}>
                         <Icon className="w-6 h-6" />
                       </div>
                     </div>
@@ -109,7 +109,7 @@ export function AdminDashboard() {
             </div>
 
             <div className="grid md:grid-cols-2 gap-6 mb-8">
-              <Card className="border-2 border-foreground p-6">
+              <Card className="border border-border p-6">
                 <h3 className="font-bold text-lg mb-4">Tăng trưởng theo tháng</h3>
                 {monthlyData.length > 0 ? (
                   <LineChart
@@ -126,7 +126,7 @@ export function AdminDashboard() {
                 )}
               </Card>
 
-              <Card className="border-2 border-foreground p-6">
+              <Card className="border border-border p-6">
                 <h3 className="font-bold text-lg mb-4">Content theo loại</h3>
                 {contentTypeData.length > 0 ? (
                   <BarChart
@@ -141,7 +141,7 @@ export function AdminDashboard() {
               </Card>
             </div>
 
-            <Card className="mb-8 border-2 border-foreground p-6">
+            <Card className="mb-8 border border-border p-6">
               <div className="flex items-center justify-between mb-5 gap-4">
                 <div>
                   <h3 className="font-bold text-lg">Báo cáo sử dụng</h3>
@@ -264,7 +264,7 @@ export function AdminDashboard() {
               </Tabs>
             </Card>
 
-            <Card className="border-2 border-foreground p-6">
+            <Card className="border border-border p-6">
               <div className="flex items-center justify-between mb-4">
                 <h3 className="font-bold text-lg">Nội dung gần đây</h3>
                 <span className="text-xs text-muted-foreground">{data?.recentContents?.length || 0} bản mới nhất</span>
@@ -273,7 +273,7 @@ export function AdminDashboard() {
                 {(data?.recentContents || []).map((item) => (
                   <div key={item.id} className="flex items-center justify-between gap-4 border-b border-border last:border-0 pb-3 last:pb-0">
                     <div className="min-w-0">
-                      <p className="text-sm font-semibold text-foreground truncate">{item.title}</p>
+                      <p className="text-sm font-semibold text-foreground truncate">{displayContentTitle(item.title, item.outputText || '')}</p>
                       <p className="text-xs text-muted-foreground truncate">{item.user?.email || '-'} · {item.type} · {item.modelDisplayName || item.modelUsed}</p>
                     </div>
                     <div className="text-right text-xs text-muted-foreground flex-shrink-0">

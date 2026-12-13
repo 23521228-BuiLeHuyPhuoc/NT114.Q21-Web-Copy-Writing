@@ -89,6 +89,7 @@ export interface AdminUsageReport {
 export interface AdminRecentContent {
   id: string;
   title: string;
+  outputText?: string;
   type: string;
   modelUsed: string;
   modelDisplayName?: string;

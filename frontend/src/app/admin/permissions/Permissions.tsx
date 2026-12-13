@@ -36,12 +36,12 @@ import {
 } from '@/lib/permissions';
 
 const COLOR_PRESETS = [
-  { name: 'Forest', color: 'bg-primary/10', textColor: 'text-primary', borderColor: 'border-primary/20', dotColor: 'bg-primary/50' },
-  { name: 'Sage', color: 'bg-lime-100', textColor: 'text-lime-700', borderColor: 'border-lime-200', dotColor: 'bg-lime-500' },
-  { name: 'Leaf', color: 'bg-emerald-100', textColor: 'text-emerald-700', borderColor: 'border-emerald-200', dotColor: 'bg-emerald-500' },
-  { name: 'Amber', color: 'bg-warning/15', textColor: 'text-amber-700', borderColor: 'border-amber-200', dotColor: 'bg-warning/100' },
-  { name: 'Teal', color: 'bg-teal-100', textColor: 'text-teal-700', borderColor: 'border-teal-200', dotColor: 'bg-teal-500' },
-  { name: 'Rose', color: 'bg-rose-100', textColor: 'text-rose-700', borderColor: 'border-rose-200', dotColor: 'bg-rose-500' },
+  { name: 'Đỏ son', color: 'bg-primary/10', textColor: 'text-primary', borderColor: 'border-primary/25', dotColor: 'bg-primary' },
+  { name: 'Vàng', color: 'bg-accent/40', textColor: 'text-accent-foreground', borderColor: 'border-accent', dotColor: 'bg-accent' },
+  { name: 'Hổ phách', color: 'bg-warning/15', textColor: 'text-warning-foreground', borderColor: 'border-warning/35', dotColor: 'bg-warning' },
+  { name: 'Xanh mực', color: 'bg-info/10', textColor: 'text-info', borderColor: 'border-info/25', dotColor: 'bg-info' },
+  { name: 'Chàm', color: 'bg-chart-5/10', textColor: 'text-chart-5', borderColor: 'border-chart-5/25', dotColor: 'bg-chart-5' },
+  { name: 'Trung tính', color: 'bg-muted', textColor: 'text-foreground/75', borderColor: 'border-border', dotColor: 'bg-muted-foreground' },
 ];
 
 type ManagementView = 'groups' | 'permissions';

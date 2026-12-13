@@ -124,9 +124,8 @@ export function CustomerProjects() {
   return (
     <Layout>
       <div className="mx-auto max-w-[1450px] p-4 md:p-7 lg:p-9">
-        <div className="mb-6 flex flex-col justify-between gap-4 border-b-2 border-foreground pb-5 md:flex-row md:items-end">
+        <div className="mb-6 flex flex-col justify-between gap-4 border-b border-border pb-5 md:flex-row md:items-end">
           <div>
-            <p className="editorial-kicker mb-3 text-primary">Tủ hồ sơ chiến dịch</p>
             <h1 className="studio-page-title text-foreground">Dự án</h1>
             <p className="mt-3 text-sm leading-7 text-muted-foreground">Gom bản thảo theo chiến dịch, theo dõi tiến độ và mở đúng nhóm nội dung cần xử lý.</p>
           </div>
@@ -135,15 +134,15 @@ export function CustomerProjects() {
           </Button>
         </div>
 
-        <Card className="mb-7 overflow-hidden border-2 border-foreground">
-          <div className="border-b border-foreground bg-foreground px-4 py-2 text-xs font-bold uppercase tracking-[.06em] text-background">Tìm và sắp xếp hồ sơ</div>
+        <Card className="mb-7 overflow-hidden border border-border">
+          <div className="border-b border-border bg-surface-muted px-4 py-2.5 text-sm font-semibold text-foreground">Tìm và sắp xếp hồ sơ</div>
           <div className="flex flex-wrap gap-3 p-4">
             <div className="relative flex-1 min-w-56">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground/80" />
               <Input placeholder="Tìm dự án..." value={search} onChange={e => setSearch(e.target.value)} className="pl-9" />
             </div>
             <Select value={filterStatus} onValueChange={(value) => setFilterStatus(value as ProjectStatusFilter)}>
-              <SelectTrigger className="w-40"><SelectValue placeholder="Trạng thái" /></SelectTrigger>
+              <SelectTrigger className="w-full sm:w-40"><SelectValue placeholder="Trạng thái" /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">Tất cả trạng thái</SelectItem>
                 <SelectItem value="active">Đang hoạt động</SelectItem>
@@ -151,7 +150,7 @@ export function CustomerProjects() {
               </SelectContent>
             </Select>
             <Select value={filterIndustry} onValueChange={setFilterIndustry}>
-              <SelectTrigger className="w-44"><SelectValue placeholder="Ngành" /></SelectTrigger>
+              <SelectTrigger className="w-full sm:w-44"><SelectValue placeholder="Ngành" /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">Tất cả ngành</SelectItem>
                 {industries.map(industry => (
@@ -160,7 +159,7 @@ export function CustomerProjects() {
               </SelectContent>
             </Select>
             <Select value={filterProperty} onValueChange={(value) => setFilterProperty(value as ProjectPropertyFilter)}>
-              <SelectTrigger className="w-48"><SelectValue placeholder="Thuộc tính" /></SelectTrigger>
+              <SelectTrigger className="w-full sm:w-48"><SelectValue placeholder="Thuộc tính" /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">Tất cả thuộc tính</SelectItem>
                 <SelectItem value="hasContent">Có nội dung</SelectItem>
@@ -170,7 +169,7 @@ export function CustomerProjects() {
               </SelectContent>
             </Select>
             <Select value={sortBy} onValueChange={(value) => setSortBy(value as ProjectSort)}>
-              <SelectTrigger className="w-44"><SelectValue placeholder="Sắp xếp" /></SelectTrigger>
+              <SelectTrigger className="w-full sm:w-44"><SelectValue placeholder="Sắp xếp" /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="newest">Mới tạo nhất</SelectItem>
                 <SelectItem value="oldest">Cũ nhất</SelectItem>
@@ -187,7 +186,7 @@ export function CustomerProjects() {
         </Card>
 
         {isLoading && (
-          <Card className="paper-noise p-8 text-sm text-muted-foreground">Đang mở tủ dự án...</Card>
+          <Card className="p-8 text-sm text-muted-foreground">Đang mở tủ dự án...</Card>
         )}
 
         {!isLoading && filtered.length === 0 && (
@@ -201,7 +200,7 @@ export function CustomerProjects() {
               key={project.id}
               role="link"
               tabIndex={0}
-              className="group cursor-pointer overflow-hidden border-2 border-foreground p-0 transition-transform hover:-translate-y-1 hover:shadow-[8px_8px_0_rgba(23,32,51,.12)]"
+              className="group cursor-pointer overflow-hidden border border-border p-0 transition-transform hover:-translate-y-0.5 hover:shadow-lift"
               onClick={() => navigate(`/projects/${project.id}`)}
               onKeyDown={(event) => {
                 if (event.currentTarget !== event.target || (event.key !== 'Enter' && event.key !== ' ')) return;
@@ -209,20 +208,20 @@ export function CustomerProjects() {
                 navigate(`/projects/${project.id}`);
               }}
             >
-              <div className="flex items-center justify-between border-b border-foreground bg-accent/40 px-5 py-3">
+              <div className="flex items-center justify-between border-b border-border bg-accent/40 px-5 py-3">
                 <span className="text-xs font-bold uppercase tracking-[.06em] text-foreground/65">Project file</span>
                 <Badge className={project.status === 'active' ? 'border border-success/40 bg-success/10 text-success' : 'border border-border bg-muted text-muted-foreground'}>{project.status === 'active' ? 'Đang hoạt động' : 'Đã lưu trữ'}</Badge>
               </div>
               <div className="p-5">
               <div className="flex items-start justify-between mb-4">
-                <div className="flex h-12 w-12 items-center justify-center border-2 border-foreground bg-card shadow-[3px_3px_0_#d64b32]">
+                <div className="flex h-12 w-12 items-center justify-center border border-border bg-card shadow-paper rounded-md">
                   <FolderOpen className="h-5 w-5 text-foreground" />
                 </div>
                 <span className="font-display text-3xl font-bold text-primary">{project.completionPercent}%</span>
               </div>
               <h3 className="mb-1 text-2xl text-foreground">{project.name}</h3>
               <p className="mb-4 line-clamp-2 min-h-12 text-sm leading-6 text-muted-foreground">{project.desc}</p>
-              <div className="mb-4 border border-border bg-background p-3">
+              <div className="mb-4 border border-border bg-background p-3 rounded-md">
                 <div className="mb-2 flex items-center justify-between gap-3">
                   <span className="text-xs font-semibold text-foreground/80">Tiến độ hoàn thành</span>
                   <span className="text-sm font-bold text-primary">{project.completionPercent}%</span>

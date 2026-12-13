@@ -42,9 +42,9 @@ export function StatTile({
 
   if (trend) {
     return (
-      <Card className="gap-0 border-l-4 border-l-primary p-4">
+      <Card className="gap-0 p-4">
         <div className="mb-2 flex min-w-0 items-center gap-3">
-          <div className={`border border-foreground p-2 ${bubbleClass}`}>
+          <div className={`border border-border p-2 ${bubbleClass}`}>
             <Icon className={iconClassName} />
           </div>
           <span className="min-w-0 break-words text-sm leading-5 text-muted-foreground">{label}</span>
@@ -62,8 +62,8 @@ export function StatTile({
   }
 
   return (
-    <Card className="flex-row items-center gap-3 border-l-4 border-l-primary p-4">
-      <div className={`border border-foreground p-2 ${bubbleClass}`}>
+    <Card className="flex-row items-center gap-3 p-4">
+      <div className={`border border-border p-2 ${bubbleClass}`}>
         <Icon className={iconClassName} />
       </div>
       <div className="min-w-0">

@@ -1,5 +1,6 @@
 import { api } from '@/lib/axios';
 import { formatContentModelDisplayName } from '@/lib/modelDisplayName';
+import { displayContentTitle } from '@/lib/contentTitle';
 
 export interface AdminContentUser {
   id: string;
@@ -110,7 +111,7 @@ function normalizeContent(item: BackendAdminContent): AdminContentItem {
 
   return {
     id: item.id || item._id || '',
-    title: item.title || 'Untitled content',
+    title: displayContentTitle(item.title, body),
     user: user?.name || 'Người dùng đã xóa',
     email: user?.email || '-',
     type: item.type || 'content',

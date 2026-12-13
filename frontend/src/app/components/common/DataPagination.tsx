@@ -59,6 +59,10 @@ export function DataPagination({
 }: DataPaginationProps) {
   if (totalItems === 0) return null;
 
+  const sizeOptions = pageSizeOptions.includes(pageSize)
+    ? pageSizeOptions
+    : [...pageSizeOptions, pageSize].sort((a, b) => a - b);
+
   const goToPage = (nextPage: number) => (event: MouseEvent<HTMLAnchorElement>) => {
     event.preventDefault();
     if (nextPage < 1 || nextPage > totalPages || nextPage === page) return;
@@ -80,7 +84,7 @@ export function DataPagination({
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              {pageSizeOptions.map((option) => (
+              {sizeOptions.map((option) => (
                 <SelectItem key={option} value={String(option)}>{option}</SelectItem>
               ))}
             </SelectContent>

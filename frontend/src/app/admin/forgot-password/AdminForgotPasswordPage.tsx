@@ -216,7 +216,7 @@ export function AdminForgotPasswordPage() {
               <button
                 type="submit"
                 disabled={isLoading || emailForm.formState.isSubmitting}
-                className="h-12 w-full rounded-md bg-primary text-sm font-bold text-primary-foreground shadow-[4px_4px_0_rgba(0,0,0,.28)] transition-colors hover:bg-primary/90 disabled:opacity-60"
+                className="h-12 w-full rounded-md bg-primary text-sm font-bold text-primary-foreground shadow-paper transition-colors hover:bg-primary/90 disabled:opacity-60"
               >
                 {isLoading ? 'Đang gửi OTP...' : 'Gửi mã OTP admin'}
               </button>
@@ -254,7 +254,7 @@ export function AdminForgotPasswordPage() {
                 type="button"
                 onClick={handleVerifyOtp}
                 disabled={isLoading}
-                className="h-12 w-full rounded-md bg-primary text-sm font-bold text-primary-foreground shadow-[4px_4px_0_rgba(0,0,0,.28)] transition-colors hover:bg-primary/90 disabled:opacity-60"
+                className="h-12 w-full rounded-md bg-primary text-sm font-bold text-primary-foreground shadow-paper transition-colors hover:bg-primary/90 disabled:opacity-60"
               >
                 {isLoading ? 'Đang xác nhận...' : 'Xác nhận OTP'}
               </button>
@@ -316,7 +316,7 @@ export function AdminForgotPasswordPage() {
               <button
                 type="submit"
                 disabled={isLoading || resetForm.formState.isSubmitting}
-                className="h-12 w-full rounded-md bg-primary text-sm font-bold text-primary-foreground shadow-[4px_4px_0_rgba(0,0,0,.28)] transition-colors hover:bg-primary/90 disabled:opacity-60"
+                className="h-12 w-full rounded-md bg-primary text-sm font-bold text-primary-foreground shadow-paper transition-colors hover:bg-primary/90 disabled:opacity-60"
               >
                 {isLoading ? 'Đang đặt lại...' : 'Đặt lại mật khẩu admin'}
               </button>
@@ -331,7 +331,7 @@ export function AdminForgotPasswordPage() {
               <button
                 type="button"
                 onClick={() => navigate('/admin/login')}
-                className="h-12 w-full rounded-md bg-primary text-sm font-bold text-primary-foreground shadow-[4px_4px_0_rgba(0,0,0,.28)] transition-colors hover:bg-primary/90"
+                className="h-12 w-full rounded-md bg-primary text-sm font-bold text-primary-foreground shadow-paper transition-colors hover:bg-primary/90"
               >
                 Về trang đăng nhập Admin
               </button>

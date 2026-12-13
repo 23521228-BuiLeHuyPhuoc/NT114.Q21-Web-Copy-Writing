@@ -5,7 +5,7 @@ const DEFAULT_BLOG_POST: PublicBlogPost = {
   id: '',
   slug: '',
   cat: 'news',
-  catLabel: 'Tin tuc',
+  catLabel: 'Tin tức',
   title: '',
   excerpt: '',
   author: 'CopyPro Team',

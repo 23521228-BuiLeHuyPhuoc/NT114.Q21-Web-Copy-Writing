@@ -247,7 +247,7 @@ export function GenerateOptionsManager({ group, title, description, noun, iconHi
           rightSlot={
             <div className="flex flex-wrap gap-2">
               <Select value={filterStatus} onValueChange={setFilterStatus}>
-                <SelectTrigger className="w-40"><SelectValue /></SelectTrigger>
+                <SelectTrigger className="w-full sm:w-40"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">Tất cả trạng thái</SelectItem>
                   <SelectItem value="active">Đang hiển thị</SelectItem>
@@ -255,7 +255,7 @@ export function GenerateOptionsManager({ group, title, description, noun, iconHi
                 </SelectContent>
               </Select>
               <Select value={sortOptions} onValueChange={setSortOptions}>
-                <SelectTrigger className="w-44"><SelectValue /></SelectTrigger>
+                <SelectTrigger className="w-full sm:w-44"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="order-asc">Thứ tự tăng dần</SelectItem>
                   <SelectItem value="order-desc">Thứ tự giảm dần</SelectItem>

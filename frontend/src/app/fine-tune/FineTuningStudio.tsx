@@ -593,14 +593,13 @@ export function CustomerFineTuningStudio() {
   return (
     <Layout>
       <div className="mx-auto max-w-[1450px] p-4 md:p-7 lg:p-9">
-        <div className="mb-6 border-b-2 border-foreground pb-5">
-          <p className="editorial-kicker mb-3 text-primary">AI nâng cao / huấn luyện</p>
+        <div className="mb-6 border-b border-border pb-5">
           <h1 className="studio-page-title text-foreground">Fine-tuning Studio</h1>
           <p className="mt-3 text-sm leading-7 text-muted-foreground">Quản lý dataset, job huấn luyện và model tùy chỉnh theo quyền truy cập hiện tại.</p>
         </div>
 
         {/* Info banner */}
-        <Card className="mb-6 border-2 border-foreground bg-accent/25 p-4">
+        <Card className="mb-6 border border-border bg-accent/25 p-4">
           <div className="flex gap-3">
             <EditorialGlyph kind="quote" className="hidden h-14 w-14 flex-shrink-0 text-foreground sm:block" />
             <div>
@@ -803,10 +802,10 @@ export function CustomerFineTuningStudio() {
                             onChange={event => toggleExampleSelection(ex.id, event.target.checked)}
                           />
                           <Badge className="bg-primary/10 text-primary border-0 text-xs">Input</Badge>
-                          {ex.industry && <Badge className="bg-muted text-foreground/70 border-0 text-[10px]">{ex.industry}</Badge>}
-                          {ex.tone && <Badge className="bg-muted text-foreground/70 border-0 text-[10px]">{ex.tone}</Badge>}
-                          {ex.type && <Badge className="bg-muted text-foreground/70 border-0 text-[10px]">{ex.type}</Badge>}
-                          {ex.product && <Badge className="bg-muted text-foreground/70 border-0 text-[10px]">{ex.product}</Badge>}
+                          {ex.industry && <Badge className="bg-muted text-foreground/70 border-0 text-[11px]">{ex.industry}</Badge>}
+                          {ex.tone && <Badge className="bg-muted text-foreground/70 border-0 text-[11px]">{ex.tone}</Badge>}
+                          {ex.type && <Badge className="bg-muted text-foreground/70 border-0 text-[11px]">{ex.type}</Badge>}
+                          {ex.product && <Badge className="bg-muted text-foreground/70 border-0 text-[11px]">{ex.product}</Badge>}
                         </div>
                         <button onClick={() => { setExamples(prev => prev.filter(e => e.id !== ex.id)); setSelectedExampleIds(prev => prev.filter(id => id !== String(ex.id))); }} className="text-muted-foreground/80 hover:text-destructive">
                           <Trash2 className="w-3.5 h-3.5" />

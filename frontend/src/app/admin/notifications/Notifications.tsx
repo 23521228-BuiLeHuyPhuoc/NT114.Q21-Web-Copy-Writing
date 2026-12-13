@@ -451,7 +451,7 @@ export function AdminNotifications() {
           rightSlot={
             <div className="flex flex-wrap gap-2">
               <Select value={sourceFilter} onValueChange={(value: AdminNotificationSource) => setSourceFilter(value)}>
-                <SelectTrigger className="w-44"><SelectValue /></SelectTrigger>
+                <SelectTrigger className="w-full sm:w-44"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">Tất cả thông báo</SelectItem>
                   <SelectItem value="sent_by_me">Tôi đã gửi</SelectItem>
@@ -459,7 +459,7 @@ export function AdminNotifications() {
                 </SelectContent>
               </Select>
               <Select value={recipientTypeFilter} onValueChange={(value: 'all' | AdminNotificationAccountType) => setRecipientTypeFilter(value)}>
-                <SelectTrigger className="w-40"><SelectValue /></SelectTrigger>
+                <SelectTrigger className="w-full sm:w-40"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">Mọi người nhận</SelectItem>
                   <SelectItem value="user">Khách hàng</SelectItem>
@@ -467,7 +467,7 @@ export function AdminNotifications() {
                 </SelectContent>
               </Select>
               <Select value={typeFilter} onValueChange={(value: 'all' | AdminNotificationType) => setTypeFilter(value)}>
-                <SelectTrigger className="w-40"><SelectValue /></SelectTrigger>
+                <SelectTrigger className="w-full sm:w-40"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">Mọi loại</SelectItem>
                   {Object.entries(TYPE_LABELS).map(([key, label]) => (

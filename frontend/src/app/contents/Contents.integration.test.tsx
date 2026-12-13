@@ -164,7 +164,7 @@ describe('CustomerContents Integration Tests (Group A: L01 - L09 & Group C: T01 
     await waitFor(() => {
       expect(screen.getByText(/Không tìm thấy bản thảo/i)).toBeDefined();
     });
-    expect(screen.getByText(/Thư viện bản thảo/i)).toBeDefined();
+    expect(screen.getByRole('heading', { level: 1, name: 'Nội dung' })).toBeDefined();
   });
 
   // L03: Error state loại trừ empty state và dữ liệu cũ, có nút Thử lại

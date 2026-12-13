@@ -66,7 +66,7 @@ function getTime(value?: string) {
 
 function TemplateCard({ template }: { template: CopyTemplate }) {
   return (
-    <Card className="group flex flex-col gap-3 border-2 border-foreground p-5 transition-transform hover:-translate-y-1 hover:shadow-[7px_7px_0_rgba(23,32,51,.1)]">
+    <Card className="group flex flex-col gap-3 border border-border p-5 transition-transform hover:-translate-y-0.5 hover:shadow-lift">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="flex items-center gap-2 mb-1">
@@ -86,7 +86,7 @@ function TemplateCard({ template }: { template: CopyTemplate }) {
         <Badge variant="outline">{template.usageCount} lượt dùng</Badge>
       </div>
 
-      <p className="paper-noise line-clamp-4 whitespace-pre-wrap border-l-2 border-primary bg-background p-3 text-xs leading-6 text-foreground/70">
+      <p className="line-clamp-4 whitespace-pre-wrap rounded-md border border-border bg-background p-3 text-xs leading-6 text-foreground/70">
         {template.systemPrompt}
       </p>
 
@@ -156,8 +156,7 @@ export function CustomerTemplates() {
   return (
     <Layout>
       <div className="mx-auto max-w-[1450px] p-4 md:p-7 lg:p-9">
-        <div className="mb-6 border-b-2 border-foreground pb-5">
-          <p className="editorial-kicker mb-3 text-primary">Kho cấu trúc viết</p>
+        <div className="mb-6 border-b border-border pb-5">
           <h1 className="studio-page-title text-foreground">Mẫu copy</h1>
           <p className="mt-3 max-w-2xl text-sm leading-7 text-muted-foreground">Tìm mẫu theo mục tiêu nội dung, xem cấu trúc prompt và mở thẳng trong Generator.</p>
         </div>
@@ -169,8 +168,8 @@ export function CustomerTemplates() {
             <Badge variant="outline">{visibleTemplates.length}/{templates.length}</Badge>
           </div>
 
-          <Card className="mb-5 overflow-hidden border-2 border-foreground">
-            <div className="border-b border-foreground bg-foreground px-4 py-2 text-xs font-bold uppercase tracking-[.06em] text-background">Tìm và phân loại template</div>
+          <Card className="mb-5 overflow-hidden border border-border">
+            <div className="border-b border-border bg-surface-muted px-4 py-2.5 text-sm font-semibold text-foreground">Tìm và phân loại template</div>
             <div className="flex flex-wrap gap-3 p-4">
               <div className="relative flex-1 min-w-56">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground/80" />
@@ -182,7 +181,7 @@ export function CustomerTemplates() {
                 />
               </div>
               <Select value={selectedType} onValueChange={setSelectedType}>
-                <SelectTrigger className="w-44"><SelectValue placeholder="Loại copy" /></SelectTrigger>
+                <SelectTrigger className="w-full sm:w-44"><SelectValue placeholder="Loại copy" /></SelectTrigger>
                 <SelectContent>
                   {types.map(type => (
                     <SelectItem key={type} value={type}>{type === 'all' ? 'Tất cả loại' : formatType(type)}</SelectItem>
@@ -190,7 +189,7 @@ export function CustomerTemplates() {
                 </SelectContent>
               </Select>
               <Select value={sourceFilter} onValueChange={(value) => setSourceFilter(value as TemplateSourceFilter)}>
-                <SelectTrigger className="w-40"><SelectValue placeholder="Nguồn mẫu" /></SelectTrigger>
+                <SelectTrigger className="w-full sm:w-40"><SelectValue placeholder="Nguồn mẫu" /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">Tất cả nguồn</SelectItem>
                   <SelectItem value="system">System</SelectItem>
@@ -198,7 +197,7 @@ export function CustomerTemplates() {
                 </SelectContent>
               </Select>
               <Select value={sortBy} onValueChange={(value) => setSortBy(value as TemplateSort)}>
-                <SelectTrigger className="w-40"><SelectValue placeholder="Sắp xếp" /></SelectTrigger>
+                <SelectTrigger className="w-full sm:w-40"><SelectValue placeholder="Sắp xếp" /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="popular">Dùng nhiều nhất</SelectItem>
                   <SelectItem value="newest">Mới nhất</SelectItem>
@@ -212,7 +211,7 @@ export function CustomerTemplates() {
           </Card>
 
           <div className="grid grid-cols-1 gap-5 lg:grid-cols-[220px_minmax(0,1fr)]">
-            <aside className="h-fit border-2 border-foreground bg-card p-3 lg:sticky lg:top-24">
+            <aside className="h-fit border border-border bg-card p-3 lg:sticky lg:top-24 rounded-md">
               <p className="px-2 pb-3 text-xs font-bold uppercase tracking-[.06em] text-muted-foreground">Danh mục</p>
               <div className="space-y-1">
                 {categories.map((category) => (
@@ -223,7 +222,7 @@ export function CustomerTemplates() {
               </div>
             </aside>
             <div>
-              {isLoading && <Card className="paper-noise p-8 text-sm text-muted-foreground">Đang mở kho template...</Card>}
+              {isLoading && <Card className="p-8 text-sm text-muted-foreground">Đang mở kho template...</Card>}
               {error && <Card className="flex-row items-center gap-2 border-destructive/40 p-4 text-sm text-destructive"><AlertCircle className="h-4 w-4" /> Không thể tải template API. Kiểm tra backend hoặc đăng nhập lại.</Card>}
               {!isLoading && !error && visibleTemplates.length === 0 && <EditorialEmptyState title="Chưa có mẫu phù hợp" description="Thử danh mục hoặc từ khóa khác. Các mẫu từ backend sẽ xuất hiện tại đây." />}
               {visibleTemplates.length > 0 && <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">{visibleTemplates.map((template) => <TemplateCard key={template.id} template={template} />)}</div>}

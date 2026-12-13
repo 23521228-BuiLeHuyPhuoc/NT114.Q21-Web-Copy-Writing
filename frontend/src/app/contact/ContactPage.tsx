@@ -54,7 +54,7 @@ export function ContactPage() {
     return () => { active = false; };
   }, []);
 
-  const contactHeroBadge = getPublicText(contactContent, 'heroBadge', '💬 Liên hệ với chúng tôi');
+  const contactHeroBadge = getPublicText(contactContent, 'heroBadge', 'Liên hệ với chúng tôi');
   const contactHeroTitle = getPublicText(contactContent, 'heroTitle', 'Chúng tôi luôn sẵn sàng lắng nghe');
   const contactHeroDescription = getPublicText(contactContent, 'heroDescription', 'Gửi câu hỏi về sản phẩm, tài khoản, thanh toán hoặc lỗi kỹ thuật qua biểu mẫu. Nội dung sẽ được chuyển vào hệ thống quản trị liên hệ.');
   const contactEmail = getPublicText(contactContent, 'email', PUBLIC_SUPPORT_EMAIL);
@@ -93,10 +93,9 @@ export function ContactPage() {
       <PublicNavbar />
 
       {/* Hero */}
-      <section className="paper-grid relative overflow-hidden border-b-2 border-foreground bg-background pb-16 pt-28 md:pt-32">
-        <div className="pointer-events-none absolute -left-14 top-24 h-36 w-36 rounded-full border-[24px] border-primary/10" />
+      <section className="relative overflow-hidden border-b border-border bg-background pb-16 pt-28 md:pt-32">
         <div className="max-w-3xl mx-auto px-5 text-center relative">
-          <Badge className="mb-5 border border-foreground/30 bg-accent/35 px-4 py-1.5 text-foreground">
+          <Badge className="mb-5 rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold text-foreground/75">
             {contactHeroBadge}
           </Badge>
           <h1 className="type-hero mb-4 text-foreground">
@@ -217,7 +216,7 @@ export function ContactPage() {
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="flex h-13 w-full items-center justify-center gap-2 rounded-md bg-primary py-4 text-sm font-bold text-primary-foreground shadow-[4px_4px_0_rgba(23,32,51,.16)] transition-colors hover:bg-primary/90"
+                    className="flex h-13 w-full items-center justify-center gap-2 rounded-md bg-primary py-4 text-sm font-bold text-primary-foreground shadow-paper transition-colors hover:bg-primary/90"
                   >
                     <Send className="w-4 h-4" /> {submitting ? 'Đang gửi...' : 'Gửi tin nhắn'}
                   </button>
@@ -228,7 +227,7 @@ export function ContactPage() {
             {/* Info sidebar */}
             <div className="lg:col-span-2 space-y-6">
               {/* Contact info */}
-              <div className="paper-noise border-2 border-foreground bg-surface-muted p-7">
+              <div className="border border-border bg-surface-muted p-7 rounded-lg">
                 <h3 className="text-foreground mb-6" style={{ fontSize: '1.1rem' }}>Thông tin liên hệ</h3>
                 <div className="space-y-5">
                   {[
@@ -253,7 +252,7 @@ export function ContactPage() {
                 </div>
               </div>
 
-              <div className="border-2 border-foreground bg-accent p-6 text-foreground shadow-[5px_5px_0_#172033]">
+              <div className="border border-border bg-accent p-6 text-foreground shadow-lift">
                 <p className="text-xs font-bold uppercase tracking-[.06em]">Trước khi gửi</p>
                 <h3 className="mt-3 text-2xl text-foreground">Mô tả đủ để tái hiện vấn đề.</h3>
                 <p className="mt-3 text-sm leading-7 text-foreground/70">Nếu là lỗi kỹ thuật, hãy nêu màn hình, thao tác đã thực hiện và thông báo lỗi nhìn thấy. Không gửi mật khẩu hoặc thông tin bí mật.</p>
@@ -267,7 +266,6 @@ export function ContactPage() {
       <section className="py-20 bg-surface-muted border-t border-border">
         <div className="max-w-3xl mx-auto px-5 lg:px-8">
           <div className="text-center mb-12">
-            <Badge className="mb-4 bg-primary/10 text-primary border-0">FAQ</Badge>
             <h2 className="type-public-title text-foreground">Câu hỏi thường gặp</h2>
           </div>
           <div className="space-y-3">

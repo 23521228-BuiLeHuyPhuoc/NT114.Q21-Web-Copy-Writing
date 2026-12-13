@@ -34,7 +34,7 @@ import { usePagination } from '@/hooks/usePagination';
 import type { UiContent } from '@/services/contentService';
 import { TrashBin } from '@/app/components/admin/TrashBin';
 import { matchesSearchRegex } from '@/lib/searchRegex';
-import { sanitizeHtml } from '@/lib/richText';
+import { contentExcerpt } from '@/lib/contentTitle';
 import { EditorialEmptyState } from '@/app/components/EditorialArtwork';
 
 const CONTENT_FETCH_PAGE_SIZE = 100;
@@ -161,9 +161,8 @@ export function CustomerContents() {
   return (
     <Layout>
       <div className="mx-auto max-w-[1450px] p-4 md:p-7 lg:p-9">
-        <div className="mb-6 flex flex-col justify-between gap-4 border-b-2 border-foreground pb-5 md:flex-row md:items-end">
+        <div className="mb-6 flex flex-col justify-between gap-4 border-b border-border pb-5 md:flex-row md:items-end">
           <div>
-            <p className="editorial-kicker mb-3 text-primary">Thư viện bản thảo</p>
             <h1 className="studio-page-title text-foreground">Nội dung</h1>
             <p className="mt-3 text-sm leading-7 text-muted-foreground">Tìm, đọc và xử lý các bản copy đã lưu từ generator.</p>
           </div>
@@ -171,7 +170,7 @@ export function CustomerContents() {
             <Button variant="outline" className="relative" onClick={() => setTrashOpen(true)}>
               <Trash2 className="w-4 h-4 mr-2" /> Thùng rác
               {trashContents.length > 0 && (
-                <span className="absolute -top-1.5 -right-1.5 min-w-5 h-5 px-1 bg-destructive text-white text-[10px] font-bold rounded-full flex items-center justify-center">
+                <span className="absolute -top-1.5 -right-1.5 min-w-5 h-5 px-1 bg-destructive text-white text-[11px] font-bold rounded-full flex items-center justify-center">
                   {trashContents.length}
                 </span>
               )}
@@ -182,7 +181,7 @@ export function CustomerContents() {
           </div>
         </div>
 
-        <div className="mb-7 grid border-l border-t border-foreground grid-cols-2 lg:grid-cols-4">
+        <div className="mb-7 grid border-l border-t border-border grid-cols-2 lg:grid-cols-4">
           {[
             { label: 'Tổng nội dung', value: contents.length, icon: FileText, color: 'text-primary bg-primary/5' },
             { label: 'Đã xuất bản', value: contents.filter(c => c.status === 'published').length, icon: Star, color: 'text-primary bg-primary/5' },
@@ -191,8 +190,8 @@ export function CustomerContents() {
           ].map((s) => {
             const Icon = s.icon;
             return (
-              <div key={s.label} className="flex min-h-24 items-center gap-3 overflow-hidden border-b border-r border-foreground bg-card p-4">
-                <div className={`flex h-10 w-10 shrink-0 items-center justify-center border border-foreground ${s.color}`}>
+              <div key={s.label} className="flex min-h-24 items-center gap-3 overflow-hidden border-b border-r border-border bg-card p-4">
+                <div className={`flex h-10 w-10 shrink-0 items-center justify-center border border-border ${s.color}`}>
                   <Icon className="w-4 h-4" />
                 </div>
                 <div className="min-w-0 flex-1">
@@ -204,15 +203,15 @@ export function CustomerContents() {
           })}
         </div>
 
-        <Card className="mb-7 overflow-hidden border-2 border-foreground">
-          <div className="border-b border-foreground bg-foreground px-4 py-2 text-xs font-bold uppercase tracking-[.06em] text-background">Tra cứu thư viện</div>
+        <Card className="mb-7 overflow-hidden border border-border">
+          <div className="border-b border-border bg-surface-muted px-4 py-2.5 text-sm font-semibold text-foreground">Tra cứu thư viện</div>
           <div className="flex flex-wrap gap-3 p-4">
             <div className="relative flex-1 min-w-48">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground/80" />
               <Input placeholder="Tìm kiếm nội dung..." value={search} onChange={e => setSearch(e.target.value)} className="pl-9" />
             </div>
             <Select value={filterStatus} onValueChange={setFilterStatus}>
-              <SelectTrigger className="w-40"><SelectValue placeholder="Trạng thái" /></SelectTrigger>
+              <SelectTrigger className="w-full sm:w-40"><SelectValue placeholder="Trạng thái" /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">Tất cả</SelectItem>
                 <SelectItem value="published">Đã xuất bản</SelectItem>
@@ -221,7 +220,7 @@ export function CustomerContents() {
               </SelectContent>
             </Select>
             <Select value={filterType} onValueChange={setFilterType}>
-              <SelectTrigger className="w-40"><SelectValue placeholder="Loại copy" /></SelectTrigger>
+              <SelectTrigger className="w-full sm:w-40"><SelectValue placeholder="Loại copy" /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">Tất cả loại</SelectItem>
                 <SelectItem value="headline">Tiêu đề</SelectItem>
@@ -269,7 +268,7 @@ export function CustomerContents() {
                     key={item.id}
                     role="link"
                     tabIndex={0}
-                    className="group cursor-pointer border-l-4 border-l-transparent p-0 transition-all hover:border-l-primary hover:shadow-[5px_5px_0_rgba(23,32,51,.08)]"
+                    className="group cursor-pointer p-0 transition-all hover:border-foreground/25 hover:shadow-lift"
                     onClick={() => navigate(`/contents/${item.id}`)}
                     onKeyDown={(event) => {
                       if (event.currentTarget !== event.target || (event.key !== 'Enter' && event.key !== ' ')) return;
@@ -278,7 +277,7 @@ export function CustomerContents() {
                     }}
                   >
                     <div className="flex flex-col gap-3 p-4 md:flex-row md:items-center">
-                      <div className="hidden h-12 w-10 shrink-0 items-center justify-center border border-foreground bg-accent/45 font-display text-xl font-bold text-foreground sm:flex">{String(item.title || 'N').charAt(0).toUpperCase()}</div>
+                      <div className="hidden h-12 w-10 shrink-0 items-center justify-center border border-border bg-accent/45 font-display text-xl font-bold text-foreground sm:flex">{String(item.title || 'N').charAt(0).toUpperCase()}</div>
                       <div className="flex-1 min-w-0">
                         <div className="flex flex-wrap items-center gap-2 mb-1.5">
                           <Badge className={`${status.color} text-xs`}>{status.label}</Badge>
@@ -287,10 +286,9 @@ export function CustomerContents() {
                         </div>
                         <h3 className="truncate font-display text-xl font-bold text-foreground">{item.title}</h3>
                         {item.content && (
-                          <div
-                            className="mt-1 line-clamp-2 text-xs text-muted-foreground leading-relaxed"
-                            dangerouslySetInnerHTML={{ __html: sanitizeHtml(item.content) }}
-                          />
+                          <p className="mt-1 line-clamp-2 text-xs text-muted-foreground leading-relaxed">
+                            {contentExcerpt(item.content)}
+                          </p>
                         )}
                         <div className="flex items-center gap-3 mt-1.5 text-xs text-muted-foreground/80">
                           <span><Calendar className="w-3 h-3 inline mr-1" />{item.createdAt}</span>

@@ -194,7 +194,7 @@ export function AdminPayments() {
           rightSlot={
             <div className="flex flex-wrap gap-2">
               <Select value={filterStatus} onValueChange={setFilterStatus}>
-                <SelectTrigger className="w-40"><SelectValue /></SelectTrigger>
+                <SelectTrigger className="w-full sm:w-40"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">Tất cả trạng thái</SelectItem>
                   <SelectItem value="success">Thành công</SelectItem>
@@ -204,21 +204,21 @@ export function AdminPayments() {
                 </SelectContent>
               </Select>
               <Select value={filterPlan} onValueChange={setFilterPlan}>
-                <SelectTrigger className="w-40"><SelectValue /></SelectTrigger>
+                <SelectTrigger className="w-full sm:w-40"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">Tất cả gói</SelectItem>
                   {planOptions.map(plan => <SelectItem key={plan} value={plan}>{plan}</SelectItem>)}
                 </SelectContent>
               </Select>
               <Select value={filterMethod} onValueChange={setFilterMethod}>
-                <SelectTrigger className="w-52"><SelectValue /></SelectTrigger>
+                <SelectTrigger className="w-full sm:w-52"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">Tất cả phương thức</SelectItem>
                   {methodOptions.map(method => <SelectItem key={method} value={method}>{method}</SelectItem>)}
                 </SelectContent>
               </Select>
               <Select value={sortPayments} onValueChange={setSortPayments}>
-                <SelectTrigger className="w-40"><SelectValue /></SelectTrigger>
+                <SelectTrigger className="w-full sm:w-40"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="time-desc">Mới nhất</SelectItem>
                   <SelectItem value="time-asc">Cũ nhất</SelectItem>

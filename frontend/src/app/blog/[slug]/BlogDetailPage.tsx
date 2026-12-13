@@ -55,7 +55,7 @@ export function BlogDetailPage() {
     <div className="public-page min-h-screen overflow-x-hidden bg-card">
       <PublicNavbar />
 
-      <section className="relative max-w-full border-b-2 border-foreground bg-foreground pb-14 pt-28 text-background md:pb-20 md:pt-32">
+      <section className="relative max-w-full bg-foreground pb-14 pt-28 text-background md:pb-20 md:pt-32">
         <div className="mx-auto max-w-6xl min-w-0 px-5 lg:px-8">
           <div className="mb-8 flex flex-wrap items-center gap-3">
             <Link to="/blog" className="inline-flex items-center gap-2 text-sm font-semibold text-accent transition-colors hover:text-background">
@@ -100,7 +100,7 @@ export function BlogDetailPage() {
 
         <div className="grid min-w-0 gap-10 lg:grid-cols-[minmax(0,780px)_300px] lg:items-start lg:justify-between lg:gap-14">
           <article className="min-w-0">
-            <div className="mb-10 max-w-full rounded-lg border-l-4 border-primary bg-primary/5 px-5 py-5 md:px-6">
+            <div className="mb-10 max-w-full rounded-lg border border-primary/20 bg-primary/5 px-5 py-5 md:px-6">
               <p className="break-words text-base leading-8 text-foreground/80 md:text-lg md:leading-9">
                 {post.content.lead}
               </p>

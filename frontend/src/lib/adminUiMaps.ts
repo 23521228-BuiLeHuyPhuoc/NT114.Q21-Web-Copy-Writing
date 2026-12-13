@@ -17,16 +17,16 @@ import {
 } from 'lucide-react';
 
 export const PAYMENT_STATUS_MAP: Record<string, { label: string; color: string; icon: LucideIcon }> = {
-  success: { label: 'Thành công', color: 'bg-green-100 text-green-700', icon: CheckCircle2 },
-  pending: { label: 'Đang xử lý', color: 'bg-yellow-100 text-yellow-700', icon: Clock },
-  failed: { label: 'Thất bại', color: 'bg-red-100 text-red-700', icon: XCircle },
-  refunded: { label: 'Hoàn tiền', color: 'bg-blue-100 text-blue-700', icon: Undo2 },
+  success: { label: 'Thành công', color: 'bg-success/15 text-success', icon: CheckCircle2 },
+  pending: { label: 'Đang xử lý', color: 'bg-warning/15 text-warning-foreground', icon: Clock },
+  failed: { label: 'Thất bại', color: 'bg-destructive/10 text-destructive', icon: XCircle },
+  refunded: { label: 'Hoàn tiền', color: 'bg-info/10 text-info', icon: Undo2 },
 };
 
 export const AUDIT_LEVEL_MAP: Record<string, { color: string; icon: LucideIcon }> = {
-  info: { color: 'bg-green-100 text-green-700', icon: CheckCircle2 },
-  warning: { color: 'bg-yellow-100 text-yellow-700', icon: AlertTriangle },
-  error: { color: 'bg-red-100 text-red-700', icon: AlertTriangle },
+  info: { color: 'bg-info/10 text-info', icon: CheckCircle2 },
+  warning: { color: 'bg-warning/15 text-warning-foreground', icon: AlertTriangle },
+  error: { color: 'bg-destructive/10 text-destructive', icon: AlertTriangle },
 };
 
 export const AUDIT_ACTION_ICONS: Record<string, LucideIcon> = {

@@ -180,17 +180,11 @@ export function AIDemoSection() {
   };
 
   return (
-    <section className="editorial-demo paper-grid relative overflow-hidden bg-background py-16 md:py-24">
-      {/* Subtle radial glow */}
-      <div className="pointer-events-none absolute right-[-5rem] top-20 h-52 w-52 rotate-12 border-[32px] border-primary/10" />
-
+    <section className="editorial-demo relative overflow-hidden bg-background py-16 md:py-24">
       <div className="max-w-7xl mx-auto px-5 lg:px-8 relative">
 
         {/* Section header */}
         <div className="text-center max-w-2xl mx-auto mb-10">
-          <Badge className="mb-5 bg-primary/10 text-primary border-0 px-4 py-1.5 text-sm">
-            ✨ Demo tương tác
-          </Badge>
           <h2 className="type-public-title mb-5 text-foreground">
             Thử tạo copy AI ngay — không cần đăng ký
           </h2>
@@ -201,22 +195,22 @@ export function AIDemoSection() {
 
         {/* Demo card */}
         <div className="max-w-5xl mx-auto">
-          <div className="bg-card rounded-lg shadow-lg shadow-primary/20 border border-border overflow-hidden">
+          <div className="bg-card rounded-lg shadow-lift border border-border overflow-hidden">
 
             {/* Window bar */}
             <div className="flex items-center gap-2 px-5 py-3.5 bg-surface-muted border-b border-border">
               <div className="w-3 h-3 rounded-full bg-destructive" />
               <div className="w-3 h-3 rounded-full bg-warning" />
               <div className="w-3 h-3 rounded-full bg-success" />
-              <div className="flex-1 text-center">
-                <span className="text-xs text-muted-foreground/80 font-mono">{PUBLIC_SITE_HOST}/generator</span>
+              <div className="min-w-0 flex-1 text-center">
+                <span className="block truncate text-xs text-muted-foreground/80 font-mono">{PUBLIC_SITE_HOST}/generator</span>
               </div>
             </div>
 
             <div className="grid lg:grid-cols-[320px_1fr] min-h-[500px]">
 
               {/* ── LEFT: Controls ── */}
-              <div className="bg-surface-muted/80 border-r border-border p-5 flex flex-col gap-5">
+              <div className="bg-surface-muted/80 border-b border-border p-5 flex flex-col gap-5 lg:border-b-0 lg:border-r">
 
                 {/* Step 1: Content type */}
                 <div>
@@ -262,7 +256,7 @@ export function AIDemoSection() {
                     onKeyDown={e => { if (e.key === 'Enter') handleGenerate(); }}
                   />
                   <p className="text-xs text-muted-foreground/80 mt-2">
-                    💡 {activeType.hint}
+                    {activeType.hint}
                   </p>
                 </div>
 
@@ -280,7 +274,7 @@ export function AIDemoSection() {
                   className={`relative w-full py-3.5 rounded-lg font-bold text-sm transition-all flex items-center justify-center gap-2 overflow-hidden ${
                     isGenerating
                       ? 'bg-primary/10 text-primary cursor-not-allowed'
-                      : 'bg-primary text-primary-foreground shadow-[3px_3px_0_rgba(23,32,51,.16)] hover:-translate-y-0.5 hover:bg-primary/90 active:translate-y-0'
+                      : 'bg-primary text-primary-foreground shadow-paper hover:bg-primary/90'
                   }`}
                 >
                   {isGenerating ? (
@@ -315,7 +309,7 @@ export function AIDemoSection() {
                   {hasGenerated && done && (
                     <div className="flex items-center gap-2">
                       <Badge className="bg-primary/10 text-primary border-0 text-xs">
-                        ⭐ {quality}% chất lượng
+                        {quality}% chất lượng
                       </Badge>
                       <Badge className="bg-primary/10 text-primary border-0 text-xs">
                         <Zap className="w-3 h-3 inline mr-0.5" />{genTime}s
@@ -325,7 +319,7 @@ export function AIDemoSection() {
                 </div>
 
                 {/* Output body */}
-                <div className="flex-1 relative">
+                <div className="relative min-h-[340px] flex-1">
                   {/* Empty state */}
                   {!hasGenerated && !isGenerating && (
                     <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 text-center px-8">

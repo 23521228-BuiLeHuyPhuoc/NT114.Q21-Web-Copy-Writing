@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { titleFromText } from '@/lib/contentTitle';
 import { useNavigate } from '@/lib/next-router-compat';
 import {
   Brain,
@@ -108,12 +109,9 @@ function buildQualityKeywords(...values: string[]) {
 }
 
 function buildTitleFromText(type: string, text: string) {
-  const firstLine = text
-    .split('\n')
-    .map(line => line.replace(/^#+\s*/, '').replace(/\*\*/g, '').trim())
-    .find(Boolean);
+  const firstLine = titleFromText(text);
 
-  if (firstLine) return firstLine.slice(0, 120);
+  if (firstLine) return firstLine;
   return `${type || 'content'} - ${new Date().toLocaleString('vi-VN')}`;
 }
 
@@ -624,40 +622,38 @@ export function CustomerGenerator() {
   return (
     <Layout>
       <div className="mx-auto max-w-[1500px] p-4 md:p-7 lg:p-9">
-        <header className="mb-6 grid gap-4 border-b-2 border-foreground pb-5 lg:grid-cols-[1fr_auto] lg:items-end">
+        <header className="mb-6 grid gap-4 border-b border-border pb-5 lg:grid-cols-[1fr_auto] lg:items-end">
           <div>
-            <p className="editorial-kicker mb-3 text-primary">Bàn biên tập / Generator</p>
             <h1 className="studio-page-title max-w-3xl text-foreground">Tạo bản nháp. Chọn hướng viết.</h1>
             <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">Đi theo thứ tự từ brief đến model, sau đó so sánh và biên tập kết quả ở cùng một mặt bàn.</p>
           </div>
-          <div className="flex flex-wrap items-center gap-3 border-l-2 border-primary pl-4 text-xs font-bold uppercase tracking-[.06em] text-muted-foreground">
-            <span>01 Brief</span><span>→</span><span>02 Model</span><span>→</span><span>03 Bản nháp</span>
+          <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-muted-foreground">
+            <span>Brief</span><span aria-hidden="true">→</span><span>Model</span><span aria-hidden="true">→</span><span>Bản nháp</span>
           </div>
         </header>
 
-        <div className="generator-workbench grid gap-6 min-[1380px]:grid-cols-[minmax(380px,.82fr)_minmax(520px,1.18fr)]">
+        <div className="generator-workbench grid gap-6 min-[1280px]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
           <section className="space-y-5">
-            <div className="border-2 border-foreground bg-card shadow-[7px_7px_0_rgba(23,32,51,.1)]">
+            <div className="border border-border bg-card shadow-lift rounded-lg overflow-hidden">
               <div className="flex items-center justify-between bg-foreground px-5 py-3 text-background">
                 <div className="flex items-center gap-3"><EditorialGlyph kind="manuscript" className="h-7 w-7 text-background" /><span className="text-sm font-bold">Brief nội dung</span></div>
-                <span className="text-xs font-bold uppercase tracking-[.06em] text-background/65">Step 01</span>
               </div>
               <div className="space-y-5 p-4 md:p-5">
                 <IndustryPicker value={industry} onChange={setIndustry} options={industryOptions} />
                 <CopyTypePicker value={copyType} onChange={setCopyType} options={copyTypeOptions} />
 
                 <div className="grid gap-3 lg:grid-cols-2">
-                  <div className="border border-border bg-background p-3">
+                  <div className="border border-border bg-background p-3 rounded-md">
                     <div className="mb-2 flex items-center gap-2"><FileText className="h-4 w-4 text-primary" /><p className="text-xs font-bold uppercase tracking-wide text-foreground">Template</p></div>
-                    <select value={selectedTemplateId} onChange={(event) => setSelectedTemplateId(event.target.value)} disabled={templatesLoading} className="h-10 w-full border border-border bg-card px-3 text-sm text-foreground outline-none focus:border-primary">
+                    <select value={selectedTemplateId} onChange={(event) => setSelectedTemplateId(event.target.value)} disabled={templatesLoading} className="h-10 w-full border border-border bg-card px-3 text-sm text-foreground outline-none focus:border-primary rounded-md">
                       <option value="">{templatesLoading ? 'Đang tải...' : 'Không dùng template'}</option>
                       {templates.map((template) => <option key={template.id} value={template.id}>{template.name} - {TEMPLATE_TYPE_LABELS[template.type] || template.type}</option>)}
                     </select>
                     <p className="mt-2 line-clamp-2 text-xs text-muted-foreground">{selectedTemplate?.description || 'Dùng brief thủ công nếu không chọn mẫu.'}</p>
                   </div>
-                  <div className="border border-border bg-background p-3">
+                  <div className="border border-border bg-background p-3 rounded-md">
                     <div className="mb-2 flex items-center gap-2"><FolderOpen className="h-4 w-4 text-primary" /><p className="text-xs font-bold uppercase tracking-wide text-foreground">Dự án</p></div>
-                    <select value={selectedProjectId} onChange={(event) => setSelectedProjectId(event.target.value)} disabled={projectsLoading} className="h-10 w-full border border-border bg-card px-3 text-sm text-foreground outline-none focus:border-primary">
+                    <select value={selectedProjectId} onChange={(event) => setSelectedProjectId(event.target.value)} disabled={projectsLoading} className="h-10 w-full border border-border bg-card px-3 text-sm text-foreground outline-none focus:border-primary rounded-md">
                       <option value="">{projectsLoading ? 'Đang tải...' : 'Không gắn dự án'}</option>
                       {projects.map((project) => <option key={project.id} value={project.id}>{project.name}</option>)}
                     </select>
@@ -670,10 +666,9 @@ export function CustomerGenerator() {
               </div>
             </div>
 
-            <div className="border-2 border-foreground bg-card">
-              <div className="flex items-center justify-between border-b border-foreground px-5 py-3">
+            <div className="border border-border bg-card rounded-lg overflow-hidden">
+              <div className="flex items-center justify-between border-b border-border px-5 py-3">
                 <div className="flex items-center gap-2"><Cpu className="h-4 w-4 text-primary" /><span className="text-sm font-bold">Model & tùy chọn đầu ra</span></div>
-                <span className="text-xs font-bold uppercase tracking-[.06em] text-muted-foreground">Step 02</span>
               </div>
               <div className="space-y-4 p-4 md:p-5">
                 <div className="grid grid-cols-2 gap-2">
@@ -691,18 +686,18 @@ export function CustomerGenerator() {
               </div>
             </div>
 
-            <div className="sticky bottom-3 z-20 flex gap-2 border-2 border-foreground bg-accent p-3 shadow-[6px_6px_0_rgba(23,32,51,.16)]">
-              <Button className="h-12 flex-1 border-2 border-foreground text-base" onClick={handleGenerate} disabled={isGenerating || createContent.isPending || updateContent.isPending || !effectiveModel}>
+            <div className="sticky bottom-3 z-20 flex gap-2 rounded-lg border border-border bg-card/95 p-2.5 shadow-lift backdrop-blur">
+              <Button className="h-12 flex-1 border border-border text-base" onClick={handleGenerate} disabled={isGenerating || createContent.isPending || updateContent.isPending || !effectiveModel}>
                 {isGenerating ? <RefreshCw className="h-5 w-5 animate-spin" /> : <Wand2 className="h-5 w-5" />}{isGenerating ? 'Đang tạo bản nháp...' : `Tạo ${variations} phiên bản`}
               </Button>
-              {isGenerating && <Button variant="outline" onClick={handleStop} className="h-12 border-2 border-foreground">Dừng</Button>}
+              {isGenerating && <Button variant="outline" onClick={handleStop} className="h-12 border border-border">Dừng</Button>}
             </div>
           </section>
 
           <section className="min-w-0">
-            <div className="generator-sticky-panel space-y-4 min-[1380px]:sticky min-[1380px]:top-24 min-[1380px]:max-h-[calc(100vh-7rem)] min-[1380px]:overflow-y-auto min-[1380px]:overscroll-contain min-[1380px]:pb-4 min-[1380px]:pr-2">
-              <div className="flex flex-wrap items-center gap-2 border-b-2 border-foreground pb-3">
-                <div className={`${selectedIndustry?.color} flex h-8 w-8 items-center justify-center border border-foreground`}><IndustryIcon className="h-4 w-4 text-white" /></div>
+            <div className="generator-sticky-panel space-y-4 min-[1280px]:sticky min-[1280px]:top-24 min-[1280px]:max-h-[calc(100vh-7rem)] min-[1280px]:overflow-y-auto min-[1280px]:overscroll-contain min-[1280px]:pb-4 min-[1280px]:pr-2">
+              <div className="flex flex-wrap items-center gap-2 border-b border-border pb-3">
+                <div className={`${selectedIndustry?.color} flex h-8 w-8 items-center justify-center border border-border`}><IndustryIcon className="h-4 w-4 text-white" /></div>
                 <span className="text-sm font-bold text-foreground">{selectedIndustry?.name}</span>
                 <Badge variant="outline">{selectedType?.name}</Badge>
                 {selectedModel && <Badge className="border-0 bg-primary/10 text-primary">{selectedModel.name}</Badge>}
@@ -711,18 +706,18 @@ export function CustomerGenerator() {
                 {results.length > 0 && <span className="ml-auto text-xs font-semibold text-muted-foreground">{tokensUsed} tokens · {latency}s</span>}
               </div>
 
-              <details className="group border border-border bg-card">
+              <details className="group border border-border bg-card rounded-lg overflow-hidden">
                 <summary className="cursor-pointer list-none px-4 py-3 text-xs font-bold text-foreground marker:hidden">Chi tiết prompt gửi đến API <span className="float-right text-primary group-open:rotate-45">+</span></summary>
                 <div className="space-y-3 border-t border-border bg-background p-4">
-                  {selectedTemplate && <div><p className="mb-2 text-xs font-bold uppercase tracking-[.05em] text-muted-foreground">System prompt</p><pre className="max-h-40 overflow-auto whitespace-pre-wrap border-l-2 border-accent pl-3 text-xs leading-6 text-foreground/75">{selectedTemplate.systemPrompt}</pre></div>}
-                  <div><p className="mb-2 text-xs font-bold uppercase tracking-[.05em] text-muted-foreground">User prompt</p><pre className="max-h-52 overflow-auto whitespace-pre-wrap border-l-2 border-primary pl-3 text-xs leading-6 text-foreground/75">{buildPrompt()}</pre></div>
+                  {selectedTemplate && <div><p className="mb-2 text-xs font-bold uppercase tracking-[.05em] text-muted-foreground">System prompt</p><pre className="max-h-40 overflow-auto whitespace-pre-wrap rounded-md border border-border bg-background p-3 text-xs leading-6 text-foreground/75">{selectedTemplate.systemPrompt}</pre></div>}
+                  <div><p className="mb-2 text-xs font-bold uppercase tracking-[.05em] text-muted-foreground">User prompt</p><pre className="max-h-52 overflow-auto whitespace-pre-wrap rounded-md border border-border bg-background p-3 text-xs leading-6 text-foreground/75">{buildPrompt()}</pre></div>
                 </div>
               </details>
 
               <GeneratorResults isGenerating={isGenerating} isSaving={createContent.isPending || updateContent.isPending} streamText={streamText} results={results} selectedResult={selectedResult} qualityScores={qualityScores} plagiarism={plagiarism} variations={variations} onSelectResult={setSelectedResult} onResultChange={handleResultChange} onCopy={handleCopy} onSave={handleSave} onDownload={handleDownload} onRegenerate={handleGenerate} />
 
               {savedVersionIds[selectedResult] && !isGenerating && (
-                <Card className="flex flex-col gap-3 border-l-4 border-l-success p-4 sm:flex-row sm:items-center sm:justify-between">
+                <Card className="flex flex-col gap-3 border-success/30 bg-success/5 p-4 sm:flex-row sm:items-center sm:justify-between">
                   <div>
                     <p className="text-sm font-bold text-foreground">
                       Phiên bản {selectedResult + 1} đã được lưu thành bài riêng
@@ -742,7 +737,7 @@ export function CustomerGenerator() {
               )}
 
               {originalGeneratedContentId && !savedVersionIds[selectedResult] && !isGenerating && (
-                <Card className="flex flex-col gap-3 border-l-4 border-l-muted-foreground/30 p-4 sm:flex-row sm:items-center sm:justify-between">
+                <Card className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
                   <div>
                     <p className="text-sm font-bold text-foreground">
                       Bản gộp gốc đã được lưu tự động trong thư viện
@@ -762,7 +757,7 @@ export function CustomerGenerator() {
               )}
 
               {savedItems.length > 0 && (
-                <Card className="p-4"><h3 className="mb-3 flex items-center gap-2 text-sm font-bold text-foreground"><History className="h-4 w-4 text-primary" /> Đã lưu trong phiên này ({savedItems.length})</h3><div className="max-h-40 space-y-2 overflow-y-auto">{savedItems.map((item, i) => <div key={i} className="flex items-start gap-2 border-l-2 border-accent bg-background p-2 text-xs text-foreground/80"><span className="line-clamp-2 flex-1">{item}</span><button onClick={() => handleCopy(item)} className="flex-shrink-0 text-primary"><Copy className="h-3.5 w-3.5" /></button></div>)}</div></Card>
+                <Card className="p-4"><h3 className="mb-3 flex items-center gap-2 text-sm font-bold text-foreground"><History className="h-4 w-4 text-primary" /> Đã lưu trong phiên này ({savedItems.length})</h3><div className="max-h-40 space-y-2 overflow-y-auto">{savedItems.map((item, i) => <div key={i} className="flex items-start gap-2 rounded-md border border-border bg-background p-2 text-xs text-foreground/80"><span className="line-clamp-2 flex-1">{item}</span><button onClick={() => handleCopy(item)} className="flex-shrink-0 text-primary"><Copy className="h-3.5 w-3.5" /></button></div>)}</div></Card>
               )}
             </div>
           </section>

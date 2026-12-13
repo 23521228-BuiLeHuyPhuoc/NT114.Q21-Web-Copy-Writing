@@ -238,7 +238,7 @@ export function AdminContacts() {
           rightSlot={
             <div className="flex flex-wrap gap-2">
               <Select value={statusFilter} onValueChange={(value) => setStatusFilter(value as ContactStatus | 'all')}>
-                <SelectTrigger className="w-40"><SelectValue /></SelectTrigger>
+                <SelectTrigger className="w-full sm:w-40"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">Mọi trạng thái</SelectItem>
                   {Object.entries(STATUS_META).map(([key, meta]) => (
@@ -247,7 +247,7 @@ export function AdminContacts() {
                 </SelectContent>
               </Select>
               <Select value={topicFilter} onValueChange={(value) => setTopicFilter(value as ContactTopic | 'all')}>
-                <SelectTrigger className="w-40"><SelectValue /></SelectTrigger>
+                <SelectTrigger className="w-full sm:w-40"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">Mọi chủ đề</SelectItem>
                   {Object.entries(TOPIC_LABELS).map(([key, label]) => (

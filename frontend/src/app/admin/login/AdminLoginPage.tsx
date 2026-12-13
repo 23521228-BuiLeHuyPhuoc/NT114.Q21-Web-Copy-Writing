@@ -80,7 +80,7 @@ export function AdminLoginPage() {
             Quản lý toàn bộ người dùng, mô hình AI, templates, analytics và cấu hình hệ thống từ một nơi duy nhất.
           </p>
 
-          <div className="mb-8 space-y-2 border-l-2 border-primary pl-4">
+          <div className="mb-8 space-y-2">
             {ADMIN_CAPABILITIES.map((s) => {
               const Icon = s.icon;
               return (
@@ -180,7 +180,7 @@ export function AdminLoginPage() {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="mt-2 flex h-12 w-full items-center justify-center gap-2 rounded-md bg-primary text-sm font-bold text-primary-foreground shadow-[4px_4px_0_rgba(0,0,0,.28)] transition-colors hover:bg-primary/90 disabled:opacity-50"
+              className="mt-2 flex h-12 w-full items-center justify-center gap-2 rounded-md bg-primary text-sm font-bold text-primary-foreground shadow-paper transition-colors hover:bg-primary/90 disabled:opacity-50"
             >
               {isSubmitting ? (
                 <>

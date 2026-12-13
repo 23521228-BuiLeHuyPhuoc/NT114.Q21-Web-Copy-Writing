@@ -150,7 +150,7 @@ Theo dõi các chỉ số:
       </Accordion>
 
       <div className="mt-6 p-4 bg-muted rounded-lg">
-        <h3 className="font-semibold text-lg mb-2">💡 Lời khuyên cuối cùng:</h3>
+        <h3 className="mb-2 text-lg font-semibold">Lời khuyên cuối cùng</h3>
         <p className="text-sm text-foreground/80">
           Copy tốt nhất là copy được viết từ góc nhìn của khách hàng, giải quyết vấn đề của họ và mang lại giá trị thực sự. 
           Hãy luôn đặt mình vào vị trí khách hàng khi viết copy và tự hỏi: "Nếu tôi là khách hàng, thông điệp này có thuyết phục tôi không?"

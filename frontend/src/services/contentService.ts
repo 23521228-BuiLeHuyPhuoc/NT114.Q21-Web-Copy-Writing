@@ -1,6 +1,7 @@
 import { api } from '@/lib/axios';
 import { scoreGeneratedContent } from '@/lib/contentQuality';
 import { formatContentModelDisplayName } from '@/lib/modelDisplayName';
+import { displayContentTitle } from '@/lib/contentTitle';
 
 export interface ContentListParams {
   page?: number;
@@ -221,7 +222,7 @@ function normalizeContent(item: BackendContent): UiContent {
 
   return {
     id,
-    title: item.title || 'Untitled content',
+    title: displayContentTitle(item.title, content),
     type: item.type || 'content',
     industry: formatIndustry(item.tags?.[0]),
     model: formatContentModelDisplayName(item.modelDisplayName, item.modelUsed, item.model),

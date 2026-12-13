@@ -485,7 +485,7 @@ export function AdminPlans() {
               <Trash2 className="w-4 h-4" />
               Thùng rác
               {trashPlans.length > 0 && (
-                <span className="absolute -top-1.5 -right-1.5 w-5 h-5 bg-destructive/100 text-white text-[10px] font-bold rounded-full flex items-center justify-center">{trashPlans.length}</span>
+                <span className="absolute -top-1.5 -right-1.5 w-5 h-5 bg-destructive/100 text-white text-[11px] font-bold rounded-full flex items-center justify-center">{trashPlans.length}</span>
               )}
             </button>
             <Button className="rounded-md" onClick={() => setShowAdd(true)}>
@@ -518,7 +518,7 @@ export function AdminPlans() {
               rightSlot={
                 <div className="flex flex-wrap gap-2">
                   <Select value={filterStatus} onValueChange={setFilterStatus}>
-                    <SelectTrigger className="w-40"><SelectValue /></SelectTrigger>
+                    <SelectTrigger className="w-full sm:w-40"><SelectValue /></SelectTrigger>
                     <SelectContent>
                       <SelectItem value="all">Tất cả trạng thái</SelectItem>
                       <SelectItem value="active">Đang bật</SelectItem>
@@ -527,7 +527,7 @@ export function AdminPlans() {
                     </SelectContent>
                   </Select>
                   <Select value={filterModel} onValueChange={setFilterModel}>
-                    <SelectTrigger className="w-48"><SelectValue /></SelectTrigger>
+                    <SelectTrigger className="w-full sm:w-48"><SelectValue /></SelectTrigger>
                     <SelectContent>
                       <SelectItem value="all">Tất cả model</SelectItem>
                       <SelectItem value="unrestricted">Tất cả model được phép</SelectItem>
@@ -537,7 +537,7 @@ export function AdminPlans() {
                     </SelectContent>
                   </Select>
                   <Select value={sortPlans} onValueChange={setSortPlans}>
-                    <SelectTrigger className="w-44"><SelectValue /></SelectTrigger>
+                    <SelectTrigger className="w-full sm:w-44"><SelectValue /></SelectTrigger>
                     <SelectContent>
                       <SelectItem value="sort-order">Thứ tự hiển thị</SelectItem>
                       <SelectItem value="price-asc">Giá thấp đến cao</SelectItem>

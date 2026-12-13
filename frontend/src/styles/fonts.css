@@ -1,5 +1,5 @@
 :root {
   --font-display: var(--font-display-vn), "Noto Serif", Georgia, "Times New Roman", serif;
-  --font-sans: "Segoe UI", Arial, sans-serif;
+  --font-sans: var(--font-sans-vn), "Segoe UI", system-ui, sans-serif;
   --font-mono: var(--font-mono-vn), "Cascadia Mono", Consolas, monospace;
 }

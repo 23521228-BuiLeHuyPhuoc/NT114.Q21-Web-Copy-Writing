@@ -9,12 +9,12 @@ import {
 } from 'lucide-react';
 
 export const INDUSTRY_MAP: Record<string, { label: string; color: string; Icon: LucideIcon }> = {
-  ecommerce: { label: 'Ecommerce', color: 'bg-emerald-100 text-emerald-700', Icon: ShoppingBag },
-  realestate: { label: 'Real estate', color: 'bg-green-100 text-green-700', Icon: Building2 },
-  technology: { label: 'Technology', color: 'bg-teal-100 text-teal-700', Icon: Cpu },
-  fnb: { label: 'F&B', color: 'bg-orange-100 text-orange-700', Icon: Utensils },
-  healthcare: { label: 'Healthcare', color: 'bg-red-100 text-red-700', Icon: Heart },
-  education: { label: 'Education', color: 'bg-green-100 text-green-700', Icon: GraduationCap },
+  ecommerce: { label: 'Ecommerce', color: 'bg-primary/10 text-primary', Icon: ShoppingBag },
+  realestate: { label: 'Real estate', color: 'bg-chart-5/10 text-chart-5', Icon: Building2 },
+  technology: { label: 'Technology', color: 'bg-info/10 text-info', Icon: Cpu },
+  fnb: { label: 'F&B', color: 'bg-warning/15 text-warning-foreground', Icon: Utensils },
+  healthcare: { label: 'Healthcare', color: 'bg-destructive/10 text-destructive', Icon: Heart },
+  education: { label: 'Education', color: 'bg-success/10 text-success', Icon: GraduationCap },
 };
 
 export const TYPE_MAP: Record<string, string> = {

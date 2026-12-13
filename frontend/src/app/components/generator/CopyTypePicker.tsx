@@ -30,8 +30,8 @@ export function CopyTypePicker({ value, onChange, options }: Props) {
               className={`flex items-center gap-2 p-2.5 rounded-lg border text-left transition-all ${value === ct.id ? 'border-primary bg-primary/5' : 'border-border hover:border-primary/30'}`}
             >
               <Icon className={`w-4 h-4 flex-shrink-0 ${value === ct.id ? 'text-primary' : 'text-muted-foreground'}`} />
-              <div>
-                <p className={`text-xs font-medium leading-tight ${value === ct.id ? 'text-primary' : 'text-foreground/80'}`}>{ct.name}</p>
+              <div className="min-w-0">
+                <p className={`text-xs font-medium leading-tight break-words ${value === ct.id ? 'text-primary' : 'text-foreground/80'}`}>{ct.name.replace(/\//g, '/\u200B')}</p>
                 <p className="text-xs text-muted-foreground/80 leading-tight hidden sm:block">{ct.desc}</p>
               </div>
             </button>

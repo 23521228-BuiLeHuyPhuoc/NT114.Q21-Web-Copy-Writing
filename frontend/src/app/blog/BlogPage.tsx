@@ -72,11 +72,8 @@ export function BlogPage() {
     <div className="public-page min-h-screen bg-card">
       <PublicNavbar />
 
-      <section className="paper-grid border-b-2 border-foreground bg-foreground pb-16 pt-28 text-background md:pt-32">
+      <section className="bg-foreground pb-16 pt-28 text-background md:pt-32">
         <div className="mx-auto max-w-4xl px-5 text-center">
-          <Badge className="mb-5 border border-background/25 bg-accent px-4 py-1.5 text-foreground">
-            Kiến thức & góc nhìn
-          </Badge>
           <h1 className="type-hero mb-4 text-background">
             Blog CopyPro
           </h1>
@@ -179,7 +176,7 @@ export function BlogPage() {
                     <p className="mb-4 line-clamp-2 text-xs leading-relaxed text-muted-foreground">{post.excerpt}</p>
                     <div className="flex items-center justify-between border-t border-border pt-4">
                       <div className="flex items-center gap-2">
-                        <div className="flex h-6 w-6 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-white">
+                        <div className="flex h-6 w-6 items-center justify-center rounded-full bg-primary text-[11px] font-bold text-white">
                           {post.author.charAt(0)}
                         </div>
                         <p className="text-xs text-muted-foreground">{post.author}</p>
@@ -221,8 +218,7 @@ export function BlogPage() {
                 {trendingPosts.map((post, index) => (
                   <Link key={post.slug} to={`/blog/${post.slug}`} className="group flex gap-4">
                     <span
-                      className="flex-shrink-0 text-2xl font-bold"
-                      style={{ color: index === 0 ? '#16723a' : '#d7e3d1' }}
+                      className={`w-8 flex-shrink-0 font-display text-xl font-bold leading-tight tabular-nums ${index === 0 ? 'text-primary' : 'text-muted-foreground'}`}
                     >
                       {String(index + 1).padStart(2, '0')}
                     </span>
@@ -235,7 +231,7 @@ export function BlogPage() {
               </div>
             </div>
 
-            <div className="rounded-md border-2 border-foreground bg-primary p-6 text-primary-foreground shadow-[5px_5px_0_#172033]">
+            <div className="rounded-md border border-border bg-primary p-6 text-primary-foreground shadow-lift">
               <Wand2 className="mb-4 h-8 w-8 opacity-80" />
               <h3 className="mb-2 text-white" style={{ fontSize: '1.1rem' }}>Nhận bài viết mới nhất</h3>
               <p className="mb-4 text-sm leading-relaxed text-primary-foreground/85">

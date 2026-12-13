@@ -38,11 +38,10 @@ export function PublicFooter() {
   const footerAddress = getPublicText(footerContent, 'address', '');
 
   return (
-    <footer className="border-t-2 border-foreground bg-foreground text-background">
+    <footer className="bg-foreground text-background">
       <div className="mx-auto max-w-7xl px-5 py-12 lg:px-8 lg:py-16">
         <div className="grid gap-10 border-b border-background/20 pb-12 lg:grid-cols-[1.25fr_.75fr] lg:items-end">
           <div>
-            <p className="editorial-kicker mb-5 text-accent">Bắt đầu một bản thảo</p>
             <h2 className="type-public-title max-w-3xl text-background">{footerCtaTitle}</h2>
             <PublicRichText
               content={footerContent}
@@ -52,10 +51,10 @@ export function PublicFooter() {
             />
           </div>
           <div className="flex flex-col gap-3 sm:flex-row lg:justify-end">
-            <Link to="/register" className="inline-flex h-12 items-center justify-center gap-2 border-2 border-accent bg-accent px-6 text-sm font-bold text-foreground transition-transform hover:-translate-y-1">
+            <Link to="/register" className="inline-flex h-12 items-center justify-center gap-2 rounded-md bg-accent px-6 text-sm font-semibold text-foreground transition-colors hover:bg-accent/90">
               Mở studio <ArrowUpRight className="h-4 w-4" />
             </Link>
-            <Link to="/pricing" className="inline-flex h-12 items-center justify-center border border-background/35 px-6 text-sm font-bold text-background hover:bg-background/10">
+            <Link to="/pricing" className="inline-flex h-12 items-center justify-center rounded-md border border-background/35 px-6 text-sm font-semibold text-background transition-colors hover:bg-background/10">
               Xem gói sử dụng
             </Link>
           </div>

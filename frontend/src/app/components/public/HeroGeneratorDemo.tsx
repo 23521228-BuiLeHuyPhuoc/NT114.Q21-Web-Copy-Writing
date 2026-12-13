@@ -115,39 +115,35 @@ export function HeroGeneratorDemo() {
       aria-hidden="true"
       className={`relative select-none transition-all duration-500 ${phase === 'changing' ? 'translate-y-1 opacity-30' : 'translate-y-0 opacity-100'}`}
     >
-      <div className="pointer-events-none absolute -right-3 -top-5 z-10 hidden rotate-2 border-2 border-foreground bg-accent px-4 py-2 font-mono-editorial text-[11px] font-bold uppercase tracking-[.12em] text-foreground shadow-[3px_3px_0_#172033] sm:block">
+      <div className="pointer-events-none absolute -top-3 right-4 z-10 hidden rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold text-foreground/75 shadow-paper sm:block">
         Demo tự chạy
       </div>
 
-      <div className="overflow-hidden border-2 border-foreground bg-card shadow-[8px_8px_0_#172033] sm:shadow-[11px_11px_0_#172033]">
-        <div className="flex min-w-0 items-center gap-3 border-b-2 border-foreground bg-foreground px-3 py-2.5 text-background sm:px-4">
+      <div className="overflow-hidden rounded-lg border border-border bg-card shadow-lift">
+        <div className="flex min-w-0 items-center gap-3 bg-foreground px-3 py-2.5 text-background sm:px-4">
           <div className="flex shrink-0 gap-1.5">
             <span className="h-2.5 w-2.5 rounded-full bg-primary" />
             <span className="h-2.5 w-2.5 rounded-full bg-accent" />
             <span className="h-2.5 w-2.5 rounded-full bg-background/65" />
           </div>
-          <p className="min-w-0 truncate font-mono-editorial text-[11px] font-bold uppercase tracking-[.1em] text-background/80">
+          <p className="min-w-0 truncate text-xs font-medium text-background/75">
             CopyPro / Bàn soạn trực tiếp
           </p>
-          <span className="ml-auto flex shrink-0 items-center gap-1.5 text-[11px] font-semibold text-background/65">
-            <span className={`h-1.5 w-1.5 rounded-full ${isComplete ? 'bg-accent' : 'bg-primary editorial-demo-pulse'}`} />
-            {PHASE_LABELS[phase]}
-          </span>
         </div>
 
         <div className="grid min-w-0 sm:grid-cols-[.88fr_1.12fr]">
-          <div className="min-w-0 border-b-2 border-foreground bg-surface-muted/70 p-4 sm:border-b-0 sm:border-r-2 sm:p-5">
+          <div className="min-w-0 border-b border-border bg-surface-muted/70 p-4 sm:border-b-0 sm:border-r sm:p-5">
             <div className="mb-4 flex items-center justify-between gap-3">
-              <p className="font-mono-editorial text-xs font-bold uppercase tracking-[.08em] text-primary">01 / Brief</p>
-              <span className="border border-foreground/35 bg-card px-2 py-1 text-[11px] font-semibold text-muted-foreground">
+              <p className="shrink-0 whitespace-nowrap text-sm font-semibold text-foreground">Brief</p>
+              <span className="min-w-0 truncate rounded-full border border-border bg-card px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground">
                 {scene.format}
               </span>
             </div>
 
-            <div className="border border-foreground bg-card p-3 shadow-[3px_3px_0_rgba(23,32,51,.12)] sm:min-h-[132px] sm:p-4">
+            <div className="rounded-md border border-border bg-card p-3 sm:min-h-[132px] sm:p-4">
               <div className="mb-2 flex items-center justify-between gap-2">
                 <span className="text-xs font-bold text-foreground">Prompt</span>
-                <span className="font-mono-editorial text-[10px] font-semibold uppercase tracking-[.08em] text-muted-foreground">Tiếng Việt</span>
+                <span className="text-[11px] font-medium text-muted-foreground">Tiếng Việt</span>
               </div>
               <p className="min-h-[72px] break-words text-[13px] leading-6 text-foreground sm:text-sm">
                 {promptText || <span className="text-muted-foreground/60">Nhập mục tiêu nội dung tại đây...</span>}
@@ -157,16 +153,16 @@ export function HeroGeneratorDemo() {
 
             <div className="mt-3 flex flex-wrap items-center gap-2">
               <span className="text-[11px] font-bold text-muted-foreground">Giọng viết</span>
-              <span className="border border-foreground/30 bg-accent/35 px-2.5 py-1 text-[11px] font-semibold text-foreground">{scene.tone}</span>
+              <span className="rounded-full border border-border bg-accent/35 px-2.5 py-0.5 text-[11px] font-medium text-foreground">{scene.tone}</span>
             </div>
 
             <div
-              className={`mt-4 flex h-10 items-center justify-center gap-2 border-2 border-foreground px-4 text-xs font-bold transition-all duration-200 ${
+              className={`mt-4 flex h-10 items-center justify-center gap-2 border border-border px-4 text-xs font-bold transition-all duration-200 ${
                 isWorking
                   ? 'translate-x-[2px] translate-y-[2px] bg-primary/85 text-primary-foreground shadow-none'
                   : isComplete
-                    ? 'bg-accent text-foreground shadow-[3px_3px_0_#172033]'
-                    : 'bg-primary text-primary-foreground shadow-[3px_3px_0_#172033]'
+                    ? 'bg-accent text-foreground shadow-paper'
+                    : 'bg-primary text-primary-foreground shadow-paper'
               }`}
             >
               {isComplete ? <Check className="h-4 w-4" /> : <Sparkles className={`h-4 w-4 ${isWorking ? 'editorial-demo-spin' : ''}`} />}
@@ -176,15 +172,14 @@ export function HeroGeneratorDemo() {
 
           <div className="min-w-0 bg-card p-4 sm:p-5">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-              <p className="font-mono-editorial text-xs font-bold uppercase tracking-[.08em] text-primary">02 / Bản thảo</p>
+              <p className="whitespace-nowrap text-sm font-semibold text-foreground">Bản thảo</p>
               <span className="flex items-center gap-1.5 text-[11px] font-semibold text-muted-foreground">
                 <span className={`h-2 w-2 rounded-full ${isComplete ? 'bg-success' : isWorking ? 'bg-warning editorial-demo-pulse' : 'bg-muted-foreground/35'}`} />
                 {PHASE_LABELS[phase]}
               </span>
             </div>
 
-            <div className="paper-noise relative min-h-[238px] overflow-hidden border border-foreground bg-background p-4 sm:min-h-[292px] sm:p-5">
-              <div className="absolute right-0 top-0 h-7 w-7 border-b border-l border-foreground bg-accent/65 [clip-path:polygon(100%_0,100%_100%,0_0)]" />
+            <div className="relative min-h-[238px] overflow-hidden rounded-md border border-border bg-background p-4 sm:min-h-[292px] sm:p-5">
 
               {phase === 'thinking' ? (
                 <div className="space-y-3 pt-2">
@@ -201,7 +196,6 @@ export function HeroGeneratorDemo() {
                 </div>
               ) : resultText ? (
                 <div className="relative">
-                  <div className="mb-4 h-1.5 w-20 -rotate-1 bg-accent" />
                   <p className="whitespace-pre-line break-words text-[13px] leading-[1.72] text-foreground sm:text-sm">
                     {resultText}
                     {phase === 'writing' && <span className="editorial-demo-caret ml-0.5 inline-block h-[1.05em] w-0.5 translate-y-0.5 bg-primary" />}
@@ -209,7 +203,7 @@ export function HeroGeneratorDemo() {
                 </div>
               ) : (
                 <div className="flex min-h-[198px] flex-col items-center justify-center text-center sm:min-h-[250px]">
-                  <div className="mb-3 flex h-12 w-12 items-center justify-center border border-foreground bg-accent/30">
+                  <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full border border-border bg-accent/30">
                     <FileText className="h-5 w-5 text-foreground" />
                   </div>
                   <p className="font-display text-lg font-bold text-foreground">Trang giấy đang chờ</p>
@@ -220,13 +214,13 @@ export function HeroGeneratorDemo() {
           </div>
         </div>
 
-        <div className="grid grid-cols-3 border-t-2 border-foreground bg-background">
+        <div className="grid grid-cols-3 border-t border-border bg-background">
           {['Nhập brief', 'AI biên soạn', 'Duyệt bản nháp'].map((label, index) => (
             <div
               key={label}
-              className={`flex min-w-0 items-center gap-2 border-r border-foreground px-3 py-2.5 last:border-r-0 ${index <= activeStep ? 'text-foreground' : 'text-muted-foreground/60'}`}
+              className={`flex min-w-0 items-center gap-2 border-r border-border px-3 py-2.5 last:border-r-0 ${index <= activeStep ? 'text-foreground' : 'text-muted-foreground/60'}`}
             >
-              <span className={`flex h-5 w-5 shrink-0 items-center justify-center text-[10px] font-bold ${index < activeStep || isComplete ? 'bg-foreground text-background' : index === activeStep ? 'bg-primary text-primary-foreground' : 'border border-foreground/35'}`}>
+              <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold ${index < activeStep || isComplete ? 'bg-foreground text-background' : index === activeStep ? 'bg-primary text-primary-foreground' : 'border border-foreground/35'}`}>
                 {index < activeStep || (isComplete && index === 2) ? <Check className="h-3 w-3" /> : index + 1}
               </span>
               <span className="truncate text-[11px] font-bold sm:text-xs">{label}</span>
@@ -239,7 +233,7 @@ export function HeroGeneratorDemo() {
         {DEMO_SCENES.map((item, index) => (
           <span
             key={item.format}
-            className={`h-1.5 transition-all duration-300 ${index === sceneIndex ? 'w-8 bg-primary' : 'w-3 bg-foreground/25'}`}
+            className={`h-1.5 rounded-full transition-all duration-300 ${index === sceneIndex ? 'w-8 bg-primary' : 'w-3 bg-foreground/25'}`}
           />
         ))}
       </div>
