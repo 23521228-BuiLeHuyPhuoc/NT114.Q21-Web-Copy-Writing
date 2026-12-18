@@ -79,7 +79,7 @@ async function run() {
     van_ban: 'galaxy buds3 pro pin 6 giờ',
     ma_mau: 'tn-samsung-buds3pro',
   });
-  assert.ok(fetchCalls[0].options.signal, 'request must carry an abort signal (60s timeout)');
+  assert.ok(fetchCalls[0].options.signal, 'request must carry an abort signal (180s timeout)');
   assert.strictEqual(findCalls[0].userId, USER_ID, 'ownership must be checked');
   assert.strictEqual(saved.results[0].label, 'DUNG');
   assert.strictEqual(saved.verifierVersion, 'v-test');

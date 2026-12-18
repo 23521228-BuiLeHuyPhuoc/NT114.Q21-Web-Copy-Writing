@@ -388,7 +388,7 @@ export const contentService = {
     const response = await api.post<{ data?: { specVerification?: SpecVerification } }>(
       `/contents/${id}/verify-specs`,
       { productId },
-      { timeout: 70000 },
+      { timeout: 190000 },
     );
     const specVerification = response.data.data?.specVerification;
     if (!specVerification) throw new Error('Invalid spec verification response');

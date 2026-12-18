@@ -1,7 +1,7 @@
 const Content = require('../models/Content');
 const createError = require('../utils/createError');
 
-const SPEC_VERIFIER_TIMEOUT_MS = 60000;
+const SPEC_VERIFIER_TIMEOUT_MS = 180000; // P kiểm 10 tuyên bố mất 30–110 giây (Bước 40 KLTN)
 const NAMED_ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
 
 function getVerifierBaseUrl() {
@@ -42,7 +42,7 @@ async function callVerifier(path, { method = 'GET', body } = {}) {
     });
   } catch (error) {
     if (error?.name === 'AbortError') {
-      throw createError(504, 'Dịch vụ kiểm chứng thông số quá thời gian chờ (60 giây), hãy thử lại');
+      throw createError(504, 'Dịch vụ kiểm chứng thông số quá thời gian chờ (3 phút), hãy thử lại');
     }
     throw createError(503, 'Không kết nối được dịch vụ kiểm chứng thông số');
   } finally {
