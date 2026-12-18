@@ -84,7 +84,7 @@ export function CustomerHeader() {
   return (
     <header className="sticky top-0 z-30 flex h-[68px] flex-shrink-0 items-center gap-3 border-b border-border bg-card/95 px-5 backdrop-blur-xl lg:px-8">
       <div className="hidden min-w-0 flex-1 flex-wrap items-center gap-2 md:flex">
-        <Link to="/dashboard" className="editorial-kicker shrink-0 text-xs text-primary transition-colors hover:text-foreground">
+        <Link to="/dashboard" className="shrink-0 text-xs font-semibold text-muted-foreground transition-colors hover:text-foreground">
           Workspace
         </Link>
         <span className="text-border text-xs">/</span>
@@ -100,7 +100,7 @@ export function CustomerHeader() {
       <div className="flex items-center gap-1.5 flex-shrink-0">
         <button
           onClick={() => navigate('/generate')}
-          className="hidden h-9 items-center gap-1.5 border border-foreground bg-primary px-3.5 text-xs font-bold text-primary-foreground shadow-[2px_2px_0_#172033] transition-all hover:-translate-y-0.5 sm:flex"
+          className="hidden h-9 items-center gap-1.5 rounded-md bg-primary px-3.5 text-xs font-semibold text-primary-foreground shadow-paper transition-colors hover:bg-primary/90 sm:flex"
         >
           <Wand2 className="w-3.5 h-3.5" />
           Tạo copy
@@ -123,7 +123,7 @@ export function CustomerHeader() {
                 <div className="flex items-center gap-2">
                   <p className="font-bold text-sm text-foreground">Thông báo</p>
                   {unread > 0 && (
-                    <span className="bg-destructive text-destructive-foreground text-[10px] font-bold rounded-full px-1.5 py-0.5">
+                    <span className="bg-destructive text-destructive-foreground text-[11px] font-bold rounded-full px-1.5 py-0.5">
                       {unread} mới
                     </span>
                   )}
@@ -203,7 +203,7 @@ export function CustomerHeader() {
 
           {userOpen && (
             <div className="absolute top-full right-0 mt-2 w-60 bg-card rounded-lg shadow-2xl border border-border z-50 overflow-hidden">
-              <div className="px-4 py-4 border-b bg-primary/10">
+              <div className="border-b bg-surface-muted px-4 py-4">
                 <div className="flex items-center gap-3">
                   <Avatar className="w-10 h-10">
                     <AvatarImage src={user?.avatar || undefined} alt={user?.name || 'Avatar'} className="object-cover" />
@@ -214,8 +214,8 @@ export function CustomerHeader() {
                   <div className="min-w-0">
                     <p className="font-bold text-sm text-foreground truncate">{user?.name}</p>
                     <p className="text-xs text-muted-foreground truncate">{user?.email}</p>
-                    <Badge variant="warning" className="text-[10px] mt-1 px-1.5 py-0 h-4">
-                      <Crown className="w-2.5 h-2.5 mr-1" /> {customerRoleDef?.label || 'Khách hàng'}
+                    <Badge className={`mt-1 h-5 gap-1 border px-1.5 py-0 text-[11px] ${customerRoleDef?.color || 'bg-muted'} ${customerRoleDef?.textColor || 'text-foreground/75'} ${customerRoleDef?.borderColor || 'border-border'}`}>
+                      <Crown className="h-2.5 w-2.5" /> {customerRoleDef?.label || 'Khách hàng'}
                     </Badge>
                   </div>
                 </div>
@@ -235,8 +235,8 @@ export function CustomerHeader() {
                         onClick={() => setUserOpen(false)}
                         className="group flex min-w-0 items-center gap-2 rounded-md p-2 transition-colors hover:bg-surface-muted"
                       >
-                        <div className={`w-7 h-7 ${action.color} rounded-lg flex items-center justify-center`}>
-                          <Icon className="w-3.5 h-3.5 text-white" />
+                        <div className="flex h-7 w-7 items-center justify-center rounded-md bg-primary/10">
+                          <Icon className="h-3.5 w-3.5 text-primary" />
                         </div>
                         <span className="min-w-0 text-left text-xs leading-4 text-muted-foreground">{action.label}</span>
                       </Link>

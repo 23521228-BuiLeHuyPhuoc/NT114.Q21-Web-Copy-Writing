@@ -83,9 +83,8 @@ export function CustomerNotifications() {
   return (
     <Layout>
       <div className="mx-auto max-w-5xl p-4 md:p-7 lg:p-9">
-        <div className="mb-6 flex items-end justify-between border-b-2 border-foreground pb-5">
+        <div className="mb-6 flex items-end justify-between border-b border-border pb-5">
           <div>
-            <p className="editorial-kicker mb-3 text-primary">Hộp thư hoạt động</p>
             <h1 className="studio-page-title text-foreground">Thông báo</h1>
             <p className="text-foreground/70">
               {unreadCount > 0
@@ -109,7 +108,7 @@ export function CustomerNotifications() {
 
         <div className="space-y-3">
           {isLoading && (
-            <div className="paper-noise border border-dashed border-border py-16 text-center text-muted-foreground">Đang mở hộp thư...</div>
+            <div className="border border-dashed border-border py-16 text-center text-muted-foreground">Đang mở hộp thư...</div>
           )}
 
           {!isLoading && notifications.length === 0 && (
@@ -124,7 +123,7 @@ export function CustomerNotifications() {
               <Card
                 key={notification.id}
                 className={`p-4 transition-all cursor-pointer hover:shadow-md ${
-                  !notification.read ? 'border-l-4 border-l-primary bg-primary/5' : ''
+                  !notification.read ? 'border-primary/30 bg-primary/5' : ''
                 }`}
                 onClick={() => openNotification(notification)}
               >

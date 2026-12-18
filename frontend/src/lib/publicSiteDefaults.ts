@@ -38,11 +38,11 @@ export const PUBLIC_PAGE_FIELD_DEFS = [
     label: 'Giới thiệu',
     type: 'page' as const,
     fields: [
-      { key: 'heroBadge', label: 'Nhãn hero', multiline: false, fallback: '🌱 Câu chuyện của chúng tôi' },
-      { key: 'heroTitle', label: 'Tiêu đề hero', multiline: false, fallback: 'Xây dựng tương lai Copywriting bằng AI' },
-      { key: 'heroDescription', label: 'Mô tả hero', multiline: true, fallback: 'CopyPro ra đời từ một câu hỏi đơn giản: "Tại sao marketer Việt Nam phải mất hàng giờ để viết một đoạn copy, trong khi AI có thể làm trong vài giây?" Chúng tôi đã xây dựng câu trả lời đó.' },
-      { key: 'missionTitle', label: 'Tiêu đề sứ mệnh', multiline: false, fallback: 'Dân chủ hóa copywriting chuyên nghiệp cho mọi doanh nghiệp Việt Nam' },
-      { key: 'missionDescription', label: 'Mô tả sứ mệnh', multiline: true, fallback: 'Cung cấp công nghệ AI copywriting tiên tiến nhất, được tối ưu cho văn hóa và ngôn ngữ Việt Nam, với chi phí phù hợp cho mọi quy mô doanh nghiệp.' },
+      { key: 'heroBadge', label: 'Nhãn hero', multiline: false, fallback: 'Về CopyPro' },
+      { key: 'heroTitle', label: 'Tiêu đề hero', multiline: false, fallback: 'CopyPro là website viết nội dung marketing bằng AI, làm riêng cho tiếng Việt.' },
+      { key: 'heroDescription', label: 'Mô tả hero', multiline: true, fallback: 'Bạn nhập brief gồm sản phẩm, ngành, loại nội dung và giọng văn. CopyPro gọi model AI viết ba phiên bản, rồi cho bạn chỉnh sửa, lưu vào thư viện và sắp xếp theo dự án, tất cả trên cùng một website.' },
+      { key: 'missionTitle', label: 'Tiêu đề sứ mệnh', multiline: false, fallback: 'Viết nhanh hơn, nhưng người viết vẫn là người quyết định.' },
+      { key: 'missionDescription', label: 'Mô tả sứ mệnh', multiline: true, fallback: 'CopyPro không thay người làm nội dung. Website lo bản nháp đầu tiên và những việc lặp lại như dò ý, viết nhiều phương án, sắp xếp bản lưu, để bạn dành thời gian cho việc chọn thông điệp và hoàn thiện bản cuối.' },
     ],
   },
   {
@@ -50,7 +50,7 @@ export const PUBLIC_PAGE_FIELD_DEFS = [
     label: 'Liên hệ',
     type: 'page' as const,
     fields: [
-      { key: 'heroBadge', label: 'Nhãn hero', multiline: false, fallback: '💬 Liên hệ với chúng tôi' },
+      { key: 'heroBadge', label: 'Nhãn hero', multiline: false, fallback: 'Liên hệ với chúng tôi' },
       { key: 'heroTitle', label: 'Tiêu đề hero', multiline: false, fallback: 'Chúng tôi luôn sẵn sàng lắng nghe' },
       { key: 'heroDescription', label: 'Mô tả hero', multiline: true, fallback: 'Dù bạn có câu hỏi về sản phẩm, cần hỗ trợ kỹ thuật hay muốn thảo luận về hợp tác — đội ngũ của chúng tôi sẽ phản hồi trong vòng 24 giờ.' },
       { key: 'email', label: 'Email liên hệ', multiline: false, fallback: PUBLIC_SUPPORT_EMAIL },

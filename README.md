@@ -1,5 +1,8 @@
 # CopyPro AI Copywriter
 
+[![CI](https://github.com/23521228-BuiLeHuyPhuoc/NT114.Q21-Web-Copy-Writing/actions/workflows/ci.yml/badge.svg)](https://github.com/23521228-BuiLeHuyPhuoc/NT114.Q21-Web-Copy-Writing/actions/workflows/ci.yml)
+[![CD](https://github.com/23521228-BuiLeHuyPhuoc/NT114.Q21-Web-Copy-Writing/actions/workflows/cd.yml/badge.svg)](https://github.com/23521228-BuiLeHuyPhuoc/NT114.Q21-Web-Copy-Writing/actions/workflows/cd.yml)
+
 ## Tổng quan
 
 CopyPro là website AI Copywriter hỗ trợ tạo và quản lý nội dung marketing theo loại bài viết, ngành nghề, giọng điệu, độ dài và từ khóa. Hệ thống gồm khu vực Customer và Admin, đồng thời hỗ trợ:
@@ -24,6 +27,29 @@ CopyPro là website AI Copywriter hỗ trợ tạo và quản lý nội dung mar
 ## Production
 
 Website: [https://nt-114-q21-web-copy-writing.vercel.app](https://nt-114-q21-web-copy-writing.vercel.app)
+
+## CI/CD
+
+```text
+push / pull request
+   │
+   ├─ CI (GitHub Actions, .github/workflows/ci.yml)
+   │    ├─ Frontend: yarn install → tsc --noEmit → vitest → next build
+   │    └─ Backend:  yarn install → node --check → plagiarism scoring + smoke test
+   │
+   └─ Vercel Git integration
+        ├─ nhánh main  → deploy Production (frontend + backend)
+        └─ nhánh khác  → deploy Preview
+              │
+              └─ CD (GitHub Actions, .github/workflows/cd.yml)
+                   chạy khi Vercel báo deploy xong: gọi /, /about của frontend
+                   và /api/health của backend, thử lại tối đa 6 lần
+```
+
+- **CI** chạy trên mọi lần push và trên pull request từ fork. Chạy lại tay: tab Actions → CI → Run workflow.
+- **Backend smoke test** (`backend/scripts/smokeTest.js`) khởi động Express trong bộ nhớ, không cần MongoDB hay `.env`. Chạy ở máy: `yarn --cwd backend test`.
+- **CD** kiểm tra domain production cố định với Production, và URL riêng của bản deploy với Preview. Preview đang bật Vercel Deployment Protection thì được ghi chú "protected" rồi bỏ qua, không báo lỗi. Đổi domain production bằng biến repository `FRONTEND_URL` và `BACKEND_URL` (Settings → Secrets and variables → Actions → Variables). Kiểm tra production bất kỳ lúc nào: Actions → CD → Run workflow.
+- **Chặn code lỗi lên production:** trong Settings → Branches, thêm rule cho `main`: bắt buộc pull request và bắt buộc 2 check `Frontend · type-check, test, build` và `Backend · syntax, tests, smoke` pass. Khi đó Vercel chỉ deploy production từ code đã qua CI.
 
 ## Tài khoản demo
 

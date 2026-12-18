@@ -38,12 +38,18 @@ export function LineChart({ data, xKey, series, height = 280, yMax, yMin }: Line
       backgroundColor: s.fill ? hexToRgba(s.color, 0.2) : s.color,
       fill: !!s.fill,
       tension: 0.35,
+      cubicInterpolationMode: 'monotone' as const,
       borderWidth: 2,
       pointRadius: 2,
       pointHoverRadius: 4,
       borderDash: s.dashed ? [4, 4] : undefined,
     })),
   };
+
+  const values = data.flatMap(d => series.map(s => Number(d[s.key]))).filter(v => Number.isFinite(v));
+  const allNonNegative = values.every(v => v >= 0);
+  const allIntegers = values.every(v => Number.isInteger(v));
+  const maxValue = values.length ? Math.max(...values) : 0;
 
   const options: ChartOptions<'line'> = {
     responsive: true,
@@ -54,7 +60,14 @@ export function LineChart({ data, xKey, series, height = 280, yMax, yMin }: Line
     },
     scales: {
       x: { grid: { color: 'rgba(16, 32, 23, 0.08)' }, ticks: { font: { size: 11 } } },
-      y: { grid: { color: 'rgba(16, 32, 23, 0.08)' }, ticks: { font: { size: 11 } }, min: yMin, max: yMax },
+      y: {
+        grid: { color: 'rgba(16, 32, 23, 0.08)' },
+        ticks: { font: { size: 11 }, ...(allIntegers ? { precision: 0 } : {}) },
+        beginAtZero: allNonNegative,
+        min: yMin ?? (allNonNegative ? 0 : undefined),
+        max: yMax,
+        suggestedMax: yMax === undefined && allNonNegative && maxValue === 0 ? 5 : undefined,
+      },
     },
     interaction: { mode: 'nearest', intersect: false },
   };

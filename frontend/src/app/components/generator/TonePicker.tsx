@@ -28,7 +28,7 @@ export function TonePicker({ value, onChange, options }: Props) {
             <span className="text-base flex-shrink-0">{t.emoji}</span>
             <div className="min-w-0 overflow-hidden">
               <p className={`text-xs font-medium truncate ${value === t.id ? 'text-primary' : 'text-foreground/80'}`}>{t.name}</p>
-              <p className="text-xs text-muted-foreground/80 hidden sm:block truncate">{t.desc}</p>
+              <p className="hidden text-xs leading-snug text-muted-foreground/80 line-clamp-2 sm:block">{t.desc}</p>
             </div>
           </button>
         ))}

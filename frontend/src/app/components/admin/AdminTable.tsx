@@ -15,7 +15,7 @@ export interface AdminTableProps {
  */
 export function AdminTable({ children, empty, className = '' }: AdminTableProps) {
   return (
-    <Card className={`gap-0 overflow-hidden border border-foreground/55 shadow-[3px_3px_0_rgba(23,32,51,.06)] ${className}`}>
+    <Card className={`gap-0 overflow-hidden border border-foreground/55 shadow-paper ${className}`}>
       <Table>{children}</Table>
       {empty}
     </Card>

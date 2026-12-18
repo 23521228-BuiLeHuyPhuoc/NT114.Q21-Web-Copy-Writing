@@ -1,0 +1,80 @@
+name: CI
+
+# Runs on every push (any branch) and on pull requests from forks.
+# Pull requests from branches of this repository are already covered by the
+# push run on the same commit, so they are not run twice.
+on:
+  push:
+    paths-ignore:
+      - '**/*.md'
+      - 'docs/**'
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  NODE_VERSION: '24'
+  NEXT_TELEMETRY_DISABLED: '1'
+
+jobs:
+  frontend:
+    name: Frontend · type-check, test, build
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: yarn
+          cache-dependency-path: frontend/yarn.lock
+
+      - name: Install dependencies
+        run: yarn install --frozen-lockfile --non-interactive --network-timeout 600000
+
+      - name: Type-check
+        run: yarn tsc --noEmit -p .
+
+      - name: Tests (vitest)
+        run: yarn test
+
+      - name: Production build
+        run: yarn build
+
+  backend:
+    name: Backend · syntax, tests, smoke
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: yarn
+          cache-dependency-path: backend/yarn.lock
+
+      - name: Install dependencies
+        run: yarn install --frozen-lockfile --non-interactive
+
+      - name: Syntax check
+        run: find api src scripts -name '*.js' -print0 | xargs -0 -n 1 node --check
+
+      - name: Tests (plagiarism scoring + app smoke test)
+        run: yarn test

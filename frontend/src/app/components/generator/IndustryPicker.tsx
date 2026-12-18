@@ -32,7 +32,7 @@ export function IndustryPicker({ value, onChange, options }: Props) {
               <div className={`${ind.color || 'bg-primary'} p-1.5 rounded flex-shrink-0`}>
                 <Icon className="w-3.5 h-3.5 text-white" />
               </div>
-              <span className="truncate text-xs">{ind.name}</span>
+              <span className="min-w-0 text-xs leading-snug [overflow-wrap:anywhere]">{ind.name}</span>
             </button>
           );
         })}

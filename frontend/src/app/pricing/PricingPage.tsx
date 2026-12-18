@@ -162,13 +162,8 @@ export function PricingPage() {
       <PublicNavbar />
 
       {/* ─── HERO ─── */}
-      <section className="paper-grid relative overflow-hidden border-b-2 border-foreground bg-background pb-16 pt-28 md:pb-20 md:pt-32">
-        <div className="pointer-events-none absolute -right-16 top-24 h-40 w-40 rotate-12 border-[26px] border-primary/10" />
-
+      <section className="relative overflow-hidden border-b border-border bg-background pb-16 pt-28 md:pb-20 md:pt-32">
         <div className="relative max-w-3xl mx-auto px-5 text-center">
-          <Badge className="mb-6 border border-foreground/30 bg-accent/35 px-4 py-1.5 text-sm text-foreground">
-            💳 Bảng giá minh bạch
-          </Badge>
           <h1 className="type-hero mb-5 text-foreground">
             Chọn đúng không gian cho nhịp sản xuất nội dung.
           </h1>
@@ -177,7 +172,7 @@ export function PricingPage() {
           </p>
 
           {/* Toggle billing */}
-          <div className="inline-flex items-center gap-2 rounded-md border-2 border-foreground bg-card p-1.5 shadow-[4px_4px_0_rgba(23,32,51,.12)]">
+          <div className="inline-flex items-center gap-2 rounded-md border border-border bg-card p-1.5 shadow-paper">
             <button
               onClick={() => setYearly(false)}
               className={`rounded-sm px-6 py-2.5 text-sm font-semibold transition-all ${!yearly ? 'bg-foreground text-background' : 'text-muted-foreground hover:bg-muted hover:text-foreground'}`}
@@ -201,11 +196,11 @@ export function PricingPage() {
       </section>
 
       {/* ─── PRICING CARDS ─── */}
-      <section className="pb-24 -mt-6">
+      <section className="pb-24 pt-16 md:pt-20">
         <div className="max-w-6xl mx-auto px-5 lg:px-8">
-          {plansLoading && <div className="paper-noise border-2 border-foreground bg-card p-10 text-center text-sm text-muted-foreground">Đang tải cấu hình gói...</div>}
-          {!plansLoading && (plansError || plans.length === 0) && <EditorialEmptyState title="Chưa tải được bảng giá" description="Không có dữ liệu gói khả dụng từ backend. Vui lòng thử lại hoặc liên hệ hỗ trợ." action={<Link to="/contact" className="inline-flex h-10 items-center border border-foreground bg-primary px-4 text-sm font-bold text-primary-foreground">Liên hệ hỗ trợ</Link>} />}
-          <div className="grid gap-6 items-start md:grid-cols-3">
+          {plansLoading && <div className="border border-border bg-card p-10 text-center text-sm text-muted-foreground rounded-lg">Đang tải cấu hình gói...</div>}
+          {!plansLoading && (plansError || plans.length === 0) && <EditorialEmptyState title="Chưa tải được bảng giá" description="Không có dữ liệu gói khả dụng từ backend. Vui lòng thử lại hoặc liên hệ hỗ trợ." action={<Link to="/contact" className="inline-flex h-10 items-center rounded-md bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90">Liên hệ hỗ trợ</Link>} />}
+          <div className="grid items-stretch gap-6 md:grid-cols-3">
             {plans.map(plan => {
               const Icon = plan.icon;
               const yearlyTotal = plan.yearlyPrice;
@@ -214,16 +209,16 @@ export function PricingPage() {
               return (
                 <div
                   key={plan.id}
-                  className={`relative bg-card rounded-md p-8 border-2 transition-all ${
+                  className={`relative flex flex-col bg-card rounded-md p-7 border-2 transition-all lg:p-8 ${
                     plan.highlight
-                      ? 'border-primary shadow-2xl shadow-primary/10 -mt-4'
+                      ? 'border-primary shadow-lift'
                       : 'border-border hover:border-primary/20 hover:shadow-xl'
                   }`}
                 >
                   {plan.badge && (
                     <div className="absolute -top-4 left-1/2 -translate-x-1/2">
                       <Badge className="border-0 bg-primary px-4 py-1.5 text-xs text-primary-foreground shadow-sm">
-                        ⭐ {plan.badge}
+                        {plan.badge}
                       </Badge>
                     </div>
                   )}
@@ -235,22 +230,22 @@ export function PricingPage() {
                     </div>
                     <h3 className="text-foreground">{plan.name}</h3>
                   </div>
-                  <p className="text-muted-foreground text-sm mb-6 leading-relaxed">{plan.desc}</p>
+                  <p className="mb-6 min-h-[2.75rem] text-sm leading-relaxed text-muted-foreground">{plan.desc}</p>
 
                   {/* Price */}
-                  <div className="mb-6 pb-6 border-b border-border">
+                  <div className="mb-6 min-h-[5.5rem] border-b border-border pb-6">
                     {displayPrice === -1 ? (
                       <div className="flex items-baseline gap-1">
-                        <span className="text-4xl font-bold text-foreground tracking-tight">Liên hệ</span>
+                        <span className="font-display text-4xl font-bold tracking-tight text-foreground">Liên hệ</span>
                       </div>
                     ) : displayPrice === 0 ? (
                       <div className="flex items-baseline gap-1">
-                        <span className="text-4xl font-bold text-foreground tracking-tight">Miễn phí</span>
+                        <span className="font-display text-4xl font-bold tracking-tight text-foreground">Miễn phí</span>
                       </div>
                     ) : (
                       <div>
                         <div className="flex items-baseline gap-1">
-                          <span className="text-4xl font-bold text-foreground tracking-tight">{(displayPrice / 1000).toFixed(0)}K</span>
+                          <span className="font-display text-4xl font-bold tracking-tight text-foreground">{(displayPrice / 1000).toFixed(0)}K</span>
                           <span className="text-muted-foreground/80 text-sm">₫ / tháng</span>
                         </div>
                         {yearly && yearlyTotal > 0 && (
@@ -272,7 +267,7 @@ export function PricingPage() {
                     onClick={() => navigate(plan.monthlyPrice === -1 ? '/contact' : '/register')}
                     className={`w-full py-3.5 rounded-md font-bold text-sm mb-7 transition-all ${
                       plan.highlight
-                        ? 'bg-primary text-primary-foreground shadow-[3px_3px_0_rgba(23,32,51,.16)] hover:bg-primary/90'
+                        ? 'bg-primary text-primary-foreground shadow-paper hover:bg-primary/90'
                         : 'bg-foreground hover:bg-foreground/90 text-background'
                     }`}
                   >
@@ -303,7 +298,6 @@ export function PricingPage() {
       {plans.length > 0 && <section className="py-24">
         <div className="max-w-5xl mx-auto px-5 lg:px-8">
           <div className="text-center mb-14">
-            <Badge className="mb-5 bg-primary/10 text-primary border-0 px-4 py-1.5">So sánh chi tiết</Badge>
             <h2 className="type-public-title text-foreground">Tính năng đầy đủ theo từng gói</h2>
           </div>
 
@@ -342,7 +336,6 @@ export function PricingPage() {
       <section className="pb-24">
         <div className="max-w-3xl mx-auto px-5 lg:px-8">
           <div className="text-center mb-14">
-            <Badge className="mb-5 bg-primary/10 text-primary border-0 px-4 py-1.5">FAQ</Badge>
             <h2 className="type-public-title mb-3 text-foreground">Câu hỏi thường gặp</h2>
             <p className="text-muted-foreground">Không tìm thấy câu trả lời?{' '}
               <Link to="/contact" className="text-primary hover:underline font-semibold">Liên hệ chúng tôi.</Link>

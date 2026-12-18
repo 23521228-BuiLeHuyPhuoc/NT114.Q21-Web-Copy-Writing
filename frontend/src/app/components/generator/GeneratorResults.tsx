@@ -89,7 +89,7 @@ export function GeneratorResults({
     return (
       <div className="space-y-4">
         {isGenerating && !streamText && (
-          <Card className="paper-noise gap-0 border-2 border-foreground bg-card p-6">
+          <Card className="gap-0 border border-border bg-card p-6 rounded-lg">
             <div className="flex items-center gap-2 mb-2">
               <RefreshCw className="w-4 h-4 text-primary animate-spin" />
               <span className="text-sm font-medium text-primary">Đang gửi prompt đến model...</span>
@@ -101,7 +101,7 @@ export function GeneratorResults({
         )}
 
         {isGenerating && streamText && (
-          <Card className="paper-noise gap-0 border-2 border-foreground bg-card p-6">
+          <Card className="gap-0 border border-border bg-card p-6 rounded-lg">
             <div className="flex items-center gap-2 mb-3">
               <RefreshCw className="w-4 h-4 text-primary animate-spin" />
               <span className="text-sm font-medium text-primary">Đang tạo phiên bản 1/{variations}...</span>
@@ -115,7 +115,7 @@ export function GeneratorResults({
 
         {!isGenerating && results.length > 0 && (
           <>
-            <div className="flex flex-wrap gap-0 border-b-2 border-foreground">
+            <div className="flex flex-wrap gap-0 border-b border-border">
               {results.map((_, i) => (
                 <button
                   key={i}
@@ -125,7 +125,7 @@ export function GeneratorResults({
                     onSelectResult(i);
                     setViewMode('preview');
                   }}
-                  className={`border-x border-t border-foreground px-4 py-2 text-xs font-bold transition-colors ${
+                  className={`border-x border-t border-border px-4 py-2 text-xs font-bold transition-colors ${
                     isSaving ? 'opacity-60 cursor-not-allowed ' : ''
                   }${
                     selectedResult === i
@@ -140,7 +140,7 @@ export function GeneratorResults({
             </div>
 
             {activeResult && (
-              <Card className="manuscript-results paper-noise gap-0 border-2 border-foreground p-5 shadow-[7px_7px_0_rgba(23,32,51,.12)] md:p-6">
+              <Card className="manuscript-results gap-0 border border-border p-5 shadow-lift md:p-6">
                 <div className="mb-4 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
                   <div className="flex flex-wrap items-center gap-2">
                     <div className="border border-primary bg-primary/10 px-3 py-1 text-xs font-bold text-primary">
@@ -218,7 +218,7 @@ export function GeneratorResults({
                 </div>
 
                 {viewMode === 'edit' ? (
-                  <div className="overflow-hidden border-2 border-foreground bg-card">
+                  <div className="overflow-hidden border border-border bg-card rounded-lg">
                     <Editor
                       {...tinymceEditorProps}
                       disabled={isSaving}
@@ -237,7 +237,7 @@ export function GeneratorResults({
                     />
                   </div>
                 ) : (
-                  <div className="min-h-52 border-l-2 border-primary bg-card p-4 sm:p-5">
+                  <div className="min-h-52 rounded-md border border-border bg-card p-4 sm:p-5">
                     {looksLikeHtml(activeResult) ? (
                       <div className="rich-text" dangerouslySetInnerHTML={{ __html: sanitizeHtml(activeResult) }} />
                     ) : (

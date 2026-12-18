@@ -154,7 +154,7 @@ export function RegisterPage() {
       </div>
 
       {/* ─── RIGHT PANEL ─── */}
-      <div className="paper-grid flex flex-1 flex-col items-center justify-center bg-background px-6 py-12">
+      <div className="flex flex-1 flex-col items-center justify-center bg-background px-6 py-12">
         {/* Mobile logo */}
         <Link to="/" className="lg:hidden mb-8 inline-flex items-center hover:opacity-80 transition-opacity">
           <BrandLogo size="xl" />
@@ -251,7 +251,7 @@ export function RegisterPage() {
                 <button
                   type="submit"
                   disabled={loadingSystemStatus || isLoading}
-                  className="mt-2 flex h-12 w-full items-center justify-center gap-2 rounded-md bg-primary text-sm font-bold text-primary-foreground shadow-[4px_4px_0_rgba(23,32,51,.18)] transition-colors hover:bg-primary/90 disabled:opacity-60"
+                  className="mt-2 flex h-12 w-full items-center justify-center gap-2 rounded-md bg-primary text-sm font-bold text-primary-foreground shadow-paper transition-colors hover:bg-primary/90 disabled:opacity-60"
                 >
                   {loadingSystemStatus ? 'Đang kiểm tra hệ thống...' : isLoading ? 'Đang tạo tài khoản...' : 'Tạo tài khoản Free'} {!loadingSystemStatus && !isLoading && <ArrowRight className="w-4 h-4" />}
                 </button>
@@ -284,7 +284,7 @@ export function RegisterPage() {
                 <button
                   onClick={handleVerifyEmail}
                   disabled={isVerifying || verificationCode.length !== 6}
-                  className="h-12 w-full rounded-md bg-primary text-sm font-bold text-primary-foreground shadow-[4px_4px_0_rgba(23,32,51,.18)] transition-colors hover:bg-primary/90 disabled:opacity-60"
+                  className="h-12 w-full rounded-md bg-primary text-sm font-bold text-primary-foreground shadow-paper transition-colors hover:bg-primary/90 disabled:opacity-60"
                 >
                   {isVerifying ? 'Đang xác thực...' : 'Xác thực email'}
                 </button>

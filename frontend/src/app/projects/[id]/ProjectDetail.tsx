@@ -110,7 +110,7 @@ export function CustomerProjectDetail() {
     return (
       <Layout>
         <div className="mx-auto max-w-[1350px] p-4 md:p-7 lg:p-9">
-          <Card className="paper-noise border-2 border-foreground p-8 text-sm text-muted-foreground">Đang mở hồ sơ dự án...</Card>
+          <Card className="border border-border p-8 text-sm text-muted-foreground">Đang mở hồ sơ dự án...</Card>
         </div>
       </Layout>
     );
@@ -136,10 +136,10 @@ export function CustomerProjectDetail() {
           <ArrowLeft className="w-4 h-4 mr-2" /> Quay lại dự án
         </Button>
 
-        <div className="mb-7 flex flex-col justify-between gap-5 border-b-2 border-foreground pb-6 md:flex-row md:items-end">
+        <div className="mb-7 flex flex-col justify-between gap-5 border-b border-border pb-6 md:flex-row md:items-end">
           <div className="min-w-0 max-w-4xl flex-1">
             <div className="flex items-center gap-2 mb-2">
-              <Badge className={project.status === 'active' ? 'bg-primary/10 text-primary border-0' : 'bg-muted text-foreground/70 border-0'}>
+              <Badge className={project.status === 'active' ? 'bg-success/15 text-success border-0' : 'bg-muted text-foreground/70 border-0'}>
                 {project.status === 'active' ? 'Đang hoạt động' : 'Đã lưu trữ'}
               </Badge>
               <Badge className="bg-muted text-foreground/70 border-0">{project.industry}</Badge>
@@ -155,7 +155,7 @@ export function CustomerProjectDetail() {
           </Button>
         </div>
 
-        <div className="mb-7 grid grid-cols-2 border-l border-t border-foreground lg:grid-cols-4">
+        <div className="mb-7 grid grid-cols-2 border-l border-t border-border lg:grid-cols-4">
           {[
             { label: 'Tổng nội dung', value: stats.total, icon: FileText, color: 'text-primary bg-primary/5' },
             { label: 'Hoàn thành', value: stats.completed, icon: CheckCircle2, color: 'text-success bg-success/10' },
@@ -164,8 +164,8 @@ export function CustomerProjectDetail() {
           ].map((s, i) => {
             const Icon = s.icon;
             return (
-              <div key={i} className="flex items-center gap-3 border-b border-r border-foreground bg-card p-4">
-                <div className={`border border-foreground p-2 ${s.color}`}><Icon className="h-4 w-4" /></div>
+              <div key={i} className="flex items-center gap-3 border-b border-r border-border bg-card p-4">
+                <div className={`border border-border p-2 ${s.color}`}><Icon className="h-4 w-4" /></div>
                 <div>
                   <p className="text-xl font-bold text-foreground">{s.value}</p>
                   <p className="text-xs text-muted-foreground">{s.label}</p>
@@ -175,7 +175,7 @@ export function CustomerProjectDetail() {
           })}
         </div>
 
-        <Card className="mb-7 border-2 border-foreground bg-accent/30 p-5">
+        <Card className="mb-7 border border-border bg-accent/30 p-5">
           <div>
             <div className="flex items-center justify-between mb-2">
               <span className="text-sm font-semibold text-foreground">Tiến độ nội dung</span>
@@ -203,7 +203,7 @@ export function CustomerProjectDetail() {
               key={item.id}
               role="link"
               tabIndex={0}
-              className="cursor-pointer border-l-4 border-l-transparent p-4 transition-all hover:border-l-primary hover:shadow-[5px_5px_0_rgba(23,32,51,.08)]"
+              className="cursor-pointer p-4 transition-all hover:border-foreground/25 hover:shadow-lift"
               onClick={() => navigate(`/contents/${item.id}`)}
               onKeyDown={(event) => {
                 if (event.currentTarget !== event.target || (event.key !== 'Enter' && event.key !== ' ')) return;

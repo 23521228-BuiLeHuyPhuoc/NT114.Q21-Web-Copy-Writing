@@ -135,7 +135,7 @@ export function CustomerContentDetail() {
     return (
       <Layout>
         <div className="mx-auto max-w-6xl p-4 md:p-7 lg:p-9">
-          <Card className="paper-noise border-2 border-foreground p-10 text-center text-muted-foreground">Đang mở bản thảo...</Card>
+          <Card className="border border-border p-10 text-center text-muted-foreground">Đang mở bản thảo...</Card>
         </div>
       </Layout>
     );
@@ -178,7 +178,7 @@ export function CustomerContentDetail() {
           <ArrowLeft className="w-4 h-4 mr-2" /> Quay lại danh sách
         </Button>
 
-        <div className="mb-7 flex flex-col justify-between gap-5 border-b-2 border-foreground pb-6 md:flex-row md:items-end">
+        <div className="mb-7 flex flex-col justify-between gap-5 border-b border-border pb-6 md:flex-row md:items-end">
           <div className="min-w-0 max-w-4xl flex-1">
             <div className="flex flex-wrap items-center gap-2 mb-2">
               <Badge className="bg-primary/10 text-primary border-0">Đã xuất bản</Badge>
@@ -229,7 +229,7 @@ export function CustomerContentDetail() {
 
         <div className="grid gap-6 min-[1280px]:grid-cols-3">
           <div className="space-y-4 min-[1280px]:col-span-2">
-            <Card className="paper-noise border-2 border-foreground p-6">
+            <Card className="border border-border p-6">
               <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
                 <h3 className="font-semibold text-foreground">Nội dung</h3>
                 <div className="flex gap-2">

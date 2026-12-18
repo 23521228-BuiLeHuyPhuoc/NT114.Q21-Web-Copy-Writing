@@ -271,7 +271,7 @@ export function AdminContents() {
             <Trash2 className="w-4 h-4" />
             Thùng rác
             {trashContents.length > 0 && (
-              <span className="absolute -top-1.5 -right-1.5 w-5 h-5 bg-destructive/100 text-white text-[10px] font-bold rounded-full flex items-center justify-center">
+              <span className="absolute -top-1.5 -right-1.5 w-5 h-5 bg-destructive/100 text-white text-[11px] font-bold rounded-full flex items-center justify-center">
                 {trashContents.length}
               </span>
             )}
@@ -292,7 +292,7 @@ export function AdminContents() {
           rightSlot={
             <div className="flex flex-wrap gap-2">
               <Select value={filterType} onValueChange={setFilterType}>
-                <SelectTrigger className="w-40"><SelectValue /></SelectTrigger>
+                <SelectTrigger className="w-full sm:w-40"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">Tất cả loại</SelectItem>
                   {contentTypes.map(type => (
@@ -301,7 +301,7 @@ export function AdminContents() {
                 </SelectContent>
               </Select>
               <Select value={filterModel} onValueChange={setFilterModel}>
-                <SelectTrigger className="w-48"><SelectValue /></SelectTrigger>
+                <SelectTrigger className="w-full sm:w-48"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">Tất cả model</SelectItem>
                   {contentModels.map(model => (
@@ -310,7 +310,7 @@ export function AdminContents() {
                 </SelectContent>
               </Select>
               <Select value={filterFavorite} onValueChange={setFilterFavorite}>
-                <SelectTrigger className="w-40"><SelectValue /></SelectTrigger>
+                <SelectTrigger className="w-full sm:w-40"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">Tất cả đánh dấu</SelectItem>
                   <SelectItem value="favorite">Đã đánh dấu</SelectItem>
@@ -318,7 +318,7 @@ export function AdminContents() {
                 </SelectContent>
               </Select>
               <Select value={sortContent} onValueChange={setSortContent}>
-                <SelectTrigger className="w-40"><SelectValue /></SelectTrigger>
+                <SelectTrigger className="w-full sm:w-40"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="created-desc">Mới nhất</SelectItem>
                   <SelectItem value="created-asc">Cũ nhất</SelectItem>
@@ -370,7 +370,7 @@ export function AdminContents() {
                     <TableCell><Badge className="max-w-72 whitespace-normal bg-primary/10 text-left text-primary border-0 text-xs leading-tight" title={item.model}>{item.model}</Badge></TableCell>
                     <TableCell><span className="text-sm font-semibold text-primary">{item.words.toLocaleString('vi-VN')}</span></TableCell>
                     <TableCell>
-                      <Badge className="border-0 text-xs bg-primary/10 text-primary">Hoạt động</Badge>
+                      <Badge className="border-0 text-xs bg-success/15 text-success">Hoạt động</Badge>
                     </TableCell>
                     <TableCell className="text-sm text-muted-foreground whitespace-nowrap">{item.date}</TableCell>
                     <TableCell>

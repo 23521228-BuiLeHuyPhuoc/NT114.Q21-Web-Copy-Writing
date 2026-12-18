@@ -87,17 +87,17 @@ export function LoginPage() {
             ))}
           </ul>
 
-          <div className="paper-noise border-2 border-white/25 bg-card/10 p-5 backdrop-blur">
-            <p className="font-mono-editorial text-[10px] font-bold uppercase tracking-[.16em] text-primary">Ghi chú biên tập</p>
+          <div className="rounded-lg border border-white/15 bg-white/5 p-5">
+            <p className="text-sm font-semibold text-sidebar-primary">Ghi chú biên tập</p>
             <p className="mt-3 font-display text-2xl font-bold leading-snug text-white">“AI mở thêm hướng viết. Người biên tập chọn câu chữ cuối cùng.”</p>
           </div>
         </div>
 
-        <div className="relative border-t border-white/10 px-12 pb-10 pt-6 font-mono-editorial text-[10px] uppercase tracking-[.16em] text-muted-foreground xl:px-16">Brief → Generate → Edit → Save</div>
+        <div className="relative border-t border-white/10 px-12 pb-10 pt-6 text-xs text-white/55 xl:px-16">Brief → Generate → Edit → Save</div>
       </div>
 
       {/* ── RIGHT PANEL: Form ── */}
-      <div className="paper-grid flex flex-1 flex-col items-center justify-center bg-background px-6 py-12">
+      <div className="flex flex-1 flex-col items-center justify-center bg-background px-6 py-12">
         {/* Mobile logo */}
         <Link to="/" className="lg:hidden mb-10 inline-flex items-center hover:opacity-80 transition-opacity">
           <BrandLogo size="xl" />
@@ -167,7 +167,7 @@ export function LoginPage() {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="h-12 w-full rounded-md bg-primary text-sm font-bold text-primary-foreground shadow-[4px_4px_0_rgba(23,32,51,.18)] transition-colors hover:bg-primary/90 disabled:opacity-60"
+              className="h-12 w-full rounded-md bg-primary text-sm font-bold text-primary-foreground shadow-paper transition-colors hover:bg-primary/90 disabled:opacity-60"
             >
               {isSubmitting ? (
                 <span className="flex items-center justify-center gap-2">

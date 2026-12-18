@@ -516,8 +516,7 @@ export function CustomerBilling() {
   return (
     <Layout>
       <div className="mx-auto max-w-[1350px] p-4 md:p-7 lg:p-9">
-        <div className="mb-6 border-b-2 border-foreground pb-5">
-          <p className="editorial-kicker mb-3 text-primary">Tài khoản / tài chính</p>
+        <div className="mb-6 border-b border-border pb-5">
           <h1 className="studio-page-title text-foreground">Gói & thanh toán</h1>
           <p className="mt-3 text-sm leading-7 text-muted-foreground">Quản lý gói hiện tại, quota, nâng cấp và lịch sử hóa đơn.</p>
         </div>
@@ -530,7 +529,7 @@ export function CustomerBilling() {
           </TabsList>
 
           <TabsContent value="plan">
-            <Card className="mb-6 border-2 border-foreground bg-accent/25 p-6">
+            <Card className="mb-6 border border-border bg-accent/25 p-6">
               <div className="mb-4 flex items-start justify-between gap-4">
                 <div className="flex items-center gap-3">
                   <div className="rounded-md bg-primary p-3">

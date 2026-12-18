@@ -24,6 +24,19 @@ const surfaceClasses: Record<BrandLogoSurface, string> = {
   light: 'drop-shadow-[0_1px_2px_rgba(255,255,255,0.55)]',
 };
 
+/** The mark: an opening quotation mark, i.e. copy. Same geometry as /images/logo.svg. */
+export function BrandMark({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 32 32" className={cn('h-[1.45em] w-[1.45em] shrink-0', className)} aria-hidden="true">
+      <rect width="32" height="32" rx="8" className="fill-primary" />
+      <g transform="translate(16 16) scale(1.12) translate(-17.2 -16.3)">
+        <path d="M8.6 18.6c0-4.2 2.2-7.2 6-8.6l.9 2c-2 .9-3 2.3-3.1 4.1.4-.1.7-.2 1.1-.2 2 0 3.4 1.4 3.4 3.3S15.4 22.6 13.3 22.6c-2.8 0-4.7-1.6-4.7-4z" className="fill-primary-foreground" />
+        <path d="M17.8 18.6c0-4.2 2.2-7.2 6-8.6l.9 2c-2 .9-3 2.3-3.1 4.1.4-.1.7-.2 1.1-.2 2 0 3.4 1.4 3.4 3.3s-1.5 3.4-3.6 3.4c-2.8 0-4.7-1.6-4.7-4z" className="fill-accent" />
+      </g>
+    </svg>
+  );
+}
+
 export function BrandLogo({
   size = 'md',
   surface = 'none',
@@ -37,19 +50,13 @@ export function BrandLogo({
         'inline-flex shrink-0 items-center gap-2',
         surfaceClasses[surface],
         tone === 'light' ? 'text-white' : 'text-foreground',
+        imageSizes[size],
         className,
       )}
     >
-      <span className={cn('relative inline-flex h-[1.85em] w-[1.5em] items-center justify-center', imageSizes[size], imageClassName)} aria-hidden="true">
-        <span className="absolute inset-x-0 bottom-[.08em] top-[.16em] rotate-[-4deg] border-2 border-current bg-accent" />
-        <span className="absolute left-[.38em] top-[-.02em] h-[1.7em] w-[.16em] rotate-[24deg] bg-primary" />
-        <span className="absolute bottom-[.38em] left-[.18em] h-[2px] w-[.84em] bg-current" />
-      </span>
-      <span className={cn('font-display font-bold leading-none tracking-[-0.06em]', imageSizes[size])}>
-        Copy<span className="text-primary">Pro</span>
-      </span>
-      <span className="hidden border-l border-current/25 pl-2 font-mono-editorial text-[8px] font-bold uppercase leading-[1.15] tracking-[.16em] opacity-65 xl:inline">
-        AI editorial<br />studio
+      <BrandMark className={imageClassName} />
+      <span className="font-display font-bold leading-none tracking-[-0.03em]">
+        Copy<span className={tone === 'light' ? 'text-sidebar-primary' : 'text-primary'}>Pro</span>
       </span>
     </span>
   );

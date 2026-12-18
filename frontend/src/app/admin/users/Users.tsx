@@ -297,7 +297,7 @@ export function AdminUsers() {
   };
 
   const statusBadge = (status: UserStatus) => {
-    if (status === 'active') return <Badge className="bg-primary/10 text-primary border-0 gap-1"><span className="w-1.5 h-1.5 bg-primary/50 rounded-full" />{STATUS_LABELS[status]}</Badge>;
+    if (status === 'active') return <Badge className="bg-success/15 text-success border-0 gap-1"><span className="w-1.5 h-1.5 bg-success rounded-full" />{STATUS_LABELS[status]}</Badge>;
     return <Badge className="bg-muted text-foreground/80 border-0 gap-1"><Lock className="w-3 h-3" />{STATUS_LABELS[status]}</Badge>;
   };
 
@@ -340,7 +340,7 @@ export function AdminUsers() {
               <Trash2 className="w-4 h-4" />
               Thùng rác
               {trashUsers.length > 0 && (
-                <span className="absolute -top-1.5 -right-1.5 w-5 h-5 bg-destructive/100 text-white text-[10px] font-bold rounded-full flex items-center justify-center">
+                <span className="absolute -top-1.5 -right-1.5 w-5 h-5 bg-destructive/100 text-white text-[11px] font-bold rounded-full flex items-center justify-center">
                   {trashUsers.length}
                 </span>
               )}
@@ -367,7 +367,7 @@ export function AdminUsers() {
               rightSlot={
                 <div className="flex flex-wrap gap-2">
                   <Select value={filterRole} onValueChange={setFilterRole}>
-                    <SelectTrigger className="w-40"><SelectValue /></SelectTrigger>
+                    <SelectTrigger className="w-full sm:w-40"><SelectValue /></SelectTrigger>
                     <SelectContent>
                       <SelectItem value="all">Tất cả vai trò</SelectItem>
                       <SelectItem value="customer">Khách hàng</SelectItem>
@@ -375,7 +375,7 @@ export function AdminUsers() {
                     </SelectContent>
                   </Select>
                   <Select value={filterStatus} onValueChange={setFilterStatus}>
-                    <SelectTrigger className="w-40"><SelectValue /></SelectTrigger>
+                    <SelectTrigger className="w-full sm:w-48"><SelectValue /></SelectTrigger>
                     <SelectContent>
                       <SelectItem value="all">Tất cả trạng thái</SelectItem>
                       {CUSTOMER_STATUS_OPTIONS.map((status) => (
@@ -384,7 +384,7 @@ export function AdminUsers() {
                     </SelectContent>
                   </Select>
                   <Select value={sortUsers} onValueChange={setSortUsers}>
-                    <SelectTrigger className="w-44"><SelectValue /></SelectTrigger>
+                    <SelectTrigger className="w-full sm:w-44"><SelectValue /></SelectTrigger>
                     <SelectContent>
                       <SelectItem value="created-desc">Mới nhất</SelectItem>
                       <SelectItem value="created-asc">Cũ nhất</SelectItem>
@@ -418,7 +418,7 @@ export function AdminUsers() {
                       <div className="flex items-center gap-3">
                         <Avatar className="h-8 w-8 rounded-lg flex-shrink-0">
                           <AvatarImage src={item.avatar || undefined} alt={item.name || item.email} className="object-cover" />
-                          <AvatarFallback className={'rounded-lg text-xs font-bold ' + (item.role === 'admin' ? 'bg-primary text-primary-foreground' : 'bg-success text-success-foreground')}>
+                          <AvatarFallback className={'rounded-lg text-xs font-bold ' + (item.role === 'admin' ? 'bg-primary text-primary-foreground' : 'bg-foreground text-background')}>
                             {getUserInitial(item)}
                           </AvatarFallback>
                         </Avatar>

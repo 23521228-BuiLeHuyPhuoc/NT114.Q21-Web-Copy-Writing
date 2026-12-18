@@ -130,7 +130,7 @@ export function PublicNavbar() {
   return (
     <header
       className={`public-nav fixed left-0 right-0 top-0 z-50 border-b border-border bg-background/95 backdrop-blur-xl transition-all duration-300 ${
-        scrolled ? 'shadow-[0_6px_0_rgba(23,32,51,.05)]' : ''
+        scrolled ? 'shadow-paper' : ''
       }`}
     >
       <div className="mx-auto max-w-7xl px-5 lg:px-8">
@@ -168,7 +168,7 @@ export function PublicNavbar() {
             ) : user ? (
               <>
                 <Button
-                  className="border border-foreground bg-primary px-5 text-[0.9rem] text-primary-foreground shadow-[3px_3px_0_#172033] hover:-translate-y-0.5"
+                  className="border border-border bg-primary px-5 text-[0.9rem] text-primary-foreground shadow-paper hover:-translate-y-0.5"
                   onClick={() => navigate(primaryAppPath)}
                 >
                   <PrimaryIcon className="mr-1.5 h-4 w-4" />
@@ -206,7 +206,7 @@ export function PublicNavbar() {
                             <div className="min-w-0">
                               <p className="truncate text-sm font-bold text-foreground">{user.name}</p>
                               <p className="truncate text-xs text-muted-foreground">{user.email}</p>
-                              <span className="mt-1 inline-flex h-5 items-center gap-1 rounded bg-card/70 px-1.5 text-[10px] font-semibold text-primary">
+                              <span className="mt-1 inline-flex h-5 items-center gap-1 rounded bg-card/70 px-1.5 text-[11px] font-semibold text-primary">
                                 {user.role === 'admin' ? <ShieldCheck className="h-2.5 w-2.5" /> : <Sparkles className="h-2.5 w-2.5" />}
                                 {user.role === 'admin' ? 'Admin' : 'Khách hàng'}
                               </span>
@@ -267,7 +267,7 @@ export function PublicNavbar() {
                   Đăng nhập
                 </Button>
                 <Button
-                  className="border border-foreground bg-primary px-5 text-[0.9rem] text-primary-foreground shadow-[3px_3px_0_#172033] hover:-translate-y-0.5"
+                  className="border border-border bg-primary px-5 text-[0.9rem] text-primary-foreground shadow-paper hover:-translate-y-0.5"
                   onClick={() => navigate('/register')}
                 >
                   <Sparkles className="mr-1.5 h-4 w-4" />

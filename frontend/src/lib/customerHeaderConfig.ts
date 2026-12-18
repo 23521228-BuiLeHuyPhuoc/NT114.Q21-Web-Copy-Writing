@@ -14,9 +14,9 @@ export const BREADCRUMB_MAP: Record<string, string> = {
 };
 
 export const QUICK_ACTIONS = [
-  { label: 'Generate', icon: Wand2, path: '/generate', color: 'bg-green-500' },
-  { label: 'Content', icon: FileText, path: '/contents', color: 'bg-green-500' },
-  { label: 'Projects', icon: FolderOpen, path: '/projects', color: 'bg-emerald-500' },
-  { label: 'Fine-tune', icon: Brain, path: '/fine-tune', color: 'bg-teal-500' },
-  { label: 'Billing', icon: CreditCard, path: '/billing', color: 'bg-slate-500' },
+  { label: 'Generate', icon: Wand2, path: '/generate' },
+  { label: 'Content', icon: FileText, path: '/contents' },
+  { label: 'Projects', icon: FolderOpen, path: '/projects' },
+  { label: 'Fine-tune', icon: Brain, path: '/fine-tune' },
+  { label: 'Billing', icon: CreditCard, path: '/billing' },
 ];

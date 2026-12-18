@@ -114,7 +114,7 @@ export function AdminAuditLogs() {
           rightSlot={
             <div className="flex flex-wrap gap-2">
               <Select value={filterLevel} onValueChange={setFilterLevel}>
-                <SelectTrigger className="w-36"><SelectValue /></SelectTrigger>
+                <SelectTrigger className="w-full sm:w-36"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">Tất cả level</SelectItem>
                   <SelectItem value="info">Info</SelectItem>
@@ -123,21 +123,21 @@ export function AdminAuditLogs() {
                 </SelectContent>
               </Select>
               <Select value={filterAction} onValueChange={setFilterAction}>
-                <SelectTrigger className="w-52"><SelectValue /></SelectTrigger>
+                <SelectTrigger className="w-full sm:w-52"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">Tất cả action</SelectItem>
                   {actionOptions.map(action => <SelectItem key={action} value={action}>{action}</SelectItem>)}
                 </SelectContent>
               </Select>
               <Select value={filterRole} onValueChange={setFilterRole}>
-                <SelectTrigger className="w-40"><SelectValue /></SelectTrigger>
+                <SelectTrigger className="w-full sm:w-40"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">Tất cả vai trò</SelectItem>
                   {roleOptions.map(role => <SelectItem key={role} value={role}>{role}</SelectItem>)}
                 </SelectContent>
               </Select>
               <Select value={sortLogs} onValueChange={setSortLogs}>
-                <SelectTrigger className="w-40"><SelectValue /></SelectTrigger>
+                <SelectTrigger className="w-full sm:w-40"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="time-desc">Mới nhất</SelectItem>
                   <SelectItem value="time-asc">Cũ nhất</SelectItem>
