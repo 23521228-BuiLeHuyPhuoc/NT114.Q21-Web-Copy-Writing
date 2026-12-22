@@ -18,8 +18,8 @@ function decodeCodePoint(match, code) {
   return Number.isInteger(code) && code >= 0 && code <= 0x10ffff ? String.fromCodePoint(code) : match;
 }
 
-// Nội dung bài lưu dạng HTML: bỏ thẻ, giải mã thực thể rồi đổi sang chữ thường trước khi gửi dịch vụ.
-function htmlToLowerText(html) {
+// Nội dung bài lưu dạng HTML: bỏ thẻ, giải mã thực thể. Giữ nguyên chữ hoa vì phương pháp được đánh giá trên văn bản gốc.
+function htmlToText(html) {
   return String(html || '')
     .replace(/<(br|\/p|\/div|\/li|\/h[1-6]|\/tr)\b[^>]*>/gi, '\n')
     .replace(/<[^>]+>/g, ' ')
@@ -29,8 +29,7 @@ function htmlToLowerText(html) {
     .replace(/[ \t ]+/g, ' ')
     .replace(/ *\n */g, '\n')
     .replace(/\n{3,}/g, '\n\n')
-    .trim()
-    .toLowerCase();
+    .trim();
 }
 
 // Người dùng có thể gõ chữ thường có dấu "<" ("sạc <30 phút, pin >10 giờ"). Đổi dấu "<" không mở đầu một thẻ thành &lt;
@@ -158,24 +157,31 @@ async function runVerification(userId, text, productId) {
 }
 
 async function verifySpecs(userId, contentId, productId) {
-  const content = await Content.findOne({ _id: contentId, userId, isDeleted: { $ne: true } });
+  const filter = { _id: contentId, userId, isDeleted: { $ne: true } };
+  const content = await Content.findOne(filter);
   if (!content) {
     throw createError(404, 'Content not found');
   }
 
-  const text = htmlToLowerText(content.outputText);
+  const { outputText } = content;
+  const text = htmlToText(outputText);
   if (!text) {
     throw createError(400, 'Bài không có nội dung để kiểm chứng');
   }
 
-  content.specVerification = await runVerification(userId, text, productId);
-  await content.save();
+  const specVerification = await runVerification(userId, text, productId);
 
-  return content.specVerification;
+  // Một lượt kiểm mất 40–90 giây: chỉ lưu khi bài vẫn đúng nội dung vừa kiểm.
+  const { matchedCount } = await Content.updateOne({ ...filter, outputText }, { $set: { specVerification } });
+  if (!matchedCount) {
+    throw createError(409, 'Bài đã được sửa trong lúc kiểm chứng, hãy kiểm chứng lại');
+  }
+
+  return specVerification;
 }
 
 async function verifyText(userId, rawText, productId) {
-  const text = htmlToLowerText(escapeLooseAngleBrackets(rawText));
+  const text = htmlToText(escapeLooseAngleBrackets(rawText));
   if (!text) {
     throw createError(400, 'Hãy nhập đoạn văn bản cần kiểm chứng');
   }
@@ -193,7 +199,7 @@ module.exports = {
   MAX_TEXT_LENGTH,
   SPEC_VERIFIER_TIMEOUT_MS,
   callVerifier,
-  htmlToLowerText,
+  htmlToText,
   listProductSamples,
   normalizeResult,
   verifySpecs,

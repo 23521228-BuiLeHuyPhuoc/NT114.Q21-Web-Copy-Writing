@@ -11,21 +11,21 @@ const USER_ID = '507f1f77bcf86cd799439011';
 const CONTENT_ID = '507f1f77bcf86cd799439012';
 
 function makeContent(outputText) {
-  return {
-    outputText,
-    specVerification: null,
-    saved: 0,
-    async save() {
-      this.saved += 1;
-    },
-  };
+  return { outputText, specVerification: null };
 }
 
-function mockContentFindOne(content) {
-  const calls = [];
+// Cơ sở dữ liệu giả có một bài. Như MongoDB, updateOne chỉ ghi khi bài còn khớp điều kiện lọc.
+function mockContentStore(row) {
+  const calls = { find: [], update: [] };
   Content.findOne = async (filter) => {
-    calls.push(filter);
-    return content;
+    calls.find.push(filter);
+    return row && { ...row, save: async () => { throw new Error('must save through a filtered update'); } };
+  };
+  Content.updateOne = async (filter, update) => {
+    calls.update.push(filter);
+    const isMatched = Boolean(row) && filter.outputText === row.outputText;
+    if (isMatched) Object.assign(row, update.$set);
+    return { matchedCount: isMatched ? 1 : 0 };
   };
   return calls;
 }
@@ -123,7 +123,7 @@ const LECH_EXPLANATION = {
 // Văn bản tự nhập: không lưu, không đụng bài nào.
 async function runTextVerification() {
   const { verifyText, MAX_TEXT_LENGTH } = specVerificationService;
-  const contentCalls = mockContentFindOne(makeContent('<p>không được đọc bài này</p>'));
+  const contentCalls = mockContentStore(makeContent('<p>không được đọc bài này</p>'));
   const requests = [];
   const answer = ketQua => async (url, options) => {
     requests.push({ url, body: JSON.parse(options.body) });
@@ -137,7 +137,7 @@ async function runTextVerification() {
     assert.strictEqual(ok.body.success, true);
     assert.deepStrictEqual(requests, [{
       url: 'http://verifier.test:8000/kiem-chung',
-      body: { van_ban: 'galaxy buds3 pro nghe nhạc 7 giờ', ma_mau: 'tn-samsung-buds3pro' },
+      body: { van_ban: 'Galaxy Buds3 Pro nghe nhạc 7 giờ', ma_mau: 'tn-samsung-buds3pro' },
     }]);
     const { specVerification } = ok.body.data;
     assert.deepStrictEqual(Object.keys(specVerification).sort(), ['productId', 'results', 'verifiedAt', 'verifierVersion']);
@@ -153,7 +153,7 @@ async function runTextVerification() {
       explanation: LECH_EXPLANATION,
     });
     assert.strictEqual(specVerification.results[1].explanation, null);
-    assert.strictEqual(contentCalls.length, 0, 'free text must not read or save any content');
+    assert.deepStrictEqual(contentCalls, { find: [], update: [] }, 'free text must not read or save any content');
     process.stdout.write('ok text verification returns serialized results without saving\n');
 
     // Đầu vào sai: báo ngay, không gọi dịch vụ
@@ -202,7 +202,7 @@ async function runTextVerification() {
   requests.length = 0;
   global.fetch = answer([]);
   await verifyText(USER_ID, 'Sạc <30 phút, pin >10 giờ &#99999999;', 'x');
-  assert.strictEqual(requests[0].body.van_ban, 'sạc <30 phút, pin >10 giờ &#99999999;');
+  assert.strictEqual(requests[0].body.van_ban, 'Sạc <30 phút, pin >10 giờ &#99999999;');
   const startedAt = Date.now();
   await verifyText(USER_ID, `pin${'<a'.repeat(9000)}`, 'x');
   await expectError(verifyText(USER_ID, '<a'.repeat(100000), 'x'), 400);
@@ -213,16 +213,16 @@ async function runTextVerification() {
 async function run() {
   process.env.SPEC_VERIFIER_URL = 'http://verifier.test:8000/';
 
-  // HTML -> chữ thường
+  // HTML -> văn bản, giữ nguyên chữ hoa như lúc phương pháp được đánh giá
   assert.strictEqual(
-    specVerificationService.htmlToLowerText('<p>Pin <strong>4000 mAh</strong> &amp; sạc 25W</p><p>Dòng Hai</p>'),
-    'pin 4000 mah & sạc 25w\ndòng hai',
+    specVerificationService.htmlToText('<p>Pin <strong>4000 mAh</strong> &amp; sạc 25W</p><p>Dòng Hai</p>'),
+    'Pin 4000 mAh & sạc 25W\nDòng Hai',
   );
-  process.stdout.write('ok html converted to lowercase text\n');
+  process.stdout.write('ok html converted to text\n');
 
   // Gọi thành công, lưu kết quả
   const content = makeContent('<p>Galaxy Buds3 Pro pin 6 giờ</p>');
-  const findCalls = mockContentFindOne(content);
+  const contentCalls = mockContentStore(content);
   const fetchCalls = [];
   global.fetch = async (url, options) => {
     fetchCalls.push({ url, options });
@@ -243,14 +243,15 @@ async function run() {
   assert.strictEqual(fetchCalls.length, 1);
   assert.strictEqual(fetchCalls[0].url, 'http://verifier.test:8000/kiem-chung');
   assert.deepStrictEqual(JSON.parse(fetchCalls[0].options.body), {
-    van_ban: 'galaxy buds3 pro pin 6 giờ',
+    van_ban: 'Galaxy Buds3 Pro pin 6 giờ',
     ma_mau: 'tn-samsung-buds3pro',
   });
   assert.ok(fetchCalls[0].options.signal, 'request must carry an abort signal (180s timeout)');
-  assert.strictEqual(findCalls[0].userId, USER_ID, 'ownership must be checked');
+  assert.strictEqual(contentCalls.find[0].userId, USER_ID, 'ownership must be checked');
+  assert.strictEqual(contentCalls.update[0].userId, USER_ID, 'ownership must be checked when saving');
   assert.strictEqual(saved.results[0].label, 'DUNG');
   assert.strictEqual(saved.verifierVersion, 'v-test');
-  assert.strictEqual(content.saved, 1);
+  assert.strictEqual(contentCalls.update.length, 1);
   const serialized = contentService.serializeSpecVerification(content.specVerification);
   assert.strictEqual(serialized.results[0].sources[0].text, 'pin 6 giờ');
   assert.strictEqual(contentService.serializeSpecVerification(null), null);
@@ -259,20 +260,32 @@ async function run() {
 
   // Lý do ngắn đi xuyên từ dịch vụ, qua lược đồ lưu của bài, ra ngoài
   const explained = makeContent('<p>Galaxy Buds3 Pro nghe nhạc 7 giờ</p>');
-  mockContentFindOne(explained);
+  mockContentStore(explained);
   global.fetch = async () => jsonResponse(200, { phien_ban_he_thong: 'v-test', ket_qua: [LECH_ITEM] });
   await specVerificationService.verifySpecs(USER_ID, CONTENT_ID, 'tn-samsung-buds3pro');
   const stored = new Content({ specVerification: explained.specVerification }).specVerification;
   assert.deepStrictEqual(contentService.serializeSpecVerification(stored).results[0].explanation, LECH_EXPLANATION);
   process.stdout.write('ok explanation passes through storage\n');
 
+  // Bài bị sửa trong lúc chờ: kết quả của bản cũ không được gắn vào bản mới
+  const edited = makeContent('<p>Galaxy Buds3 Pro pin 6 giờ</p>');
+  mockContentStore(edited);
+  global.fetch = async () => {
+    edited.outputText = '<p>Galaxy Buds3 Pro pin 9 giờ</p>';
+    return jsonResponse(200, { phien_ban_he_thong: 'v-test', ket_qua: [LECH_ITEM] });
+  };
+  const editedError = await expectError(specVerificationService.verifySpecs(USER_ID, CONTENT_ID, 'x'), 409);
+  assert.ok(editedError.message.includes('sửa'), editedError.message);
+  assert.strictEqual(edited.specVerification, null, 'stale results must not be saved');
+  process.stdout.write('ok stale results rejected\n');
+
   // Không thấy bài (không sở hữu / đã xóa)
-  mockContentFindOne(null);
+  mockContentStore(null);
   await expectError(specVerificationService.verifySpecs(USER_ID, CONTENT_ID, 'x'), 404);
   process.stdout.write('ok missing content -> 404\n');
 
   // Lỗi dịch vụ
-  mockContentFindOne(makeContent('<p>abc</p>'));
+  mockContentStore(makeContent('<p>abc</p>'));
   global.fetch = async () => jsonResponse(500, { detail: 'boom' });
   const serviceError = await expectError(specVerificationService.verifySpecs(USER_ID, CONTENT_ID, 'x'), 502);
   assert.ok(serviceError.message.includes('500'));

@@ -49,9 +49,11 @@ export function useSavedSpecVerification(id: string) {
     networkMode: 'always',
     gcTime: RUN_LIFETIME_MS,
     onSuccess: (specVerification, variables) => {
-      const detailKey = contentKeys.detail(variables.id);
-      queryClient.setQueryData<UiContent>(detailKey, content => content && { ...content, specVerification });
-      queryClient.invalidateQueries({ queryKey: detailKey });
+      queryClient.setQueryData<UiContent>(contentKeys.detail(variables.id), content => content && { ...content, specVerification });
+    },
+    // Lỗi cũng tải lại bài: máy chủ không lưu kết quả khi bài đã bị sửa ở nơi khác trong lúc chờ.
+    onSettled: (_data, _error, variables) => {
+      queryClient.invalidateQueries({ queryKey: contentKeys.detail(variables.id) });
     },
   });
   const runs = useMutationState({
