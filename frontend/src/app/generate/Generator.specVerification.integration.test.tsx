@@ -11,7 +11,6 @@ import {
   type UpdateContentPayload,
   type GenerateContentPayload,
   type GenerateContentResult,
-  type SpecVerification,
 } from '@/services/contentService';
 
 // 1. Mock TinyMCE bằng textarea đơn giản giữ nguyên contract value / onEditorChange / disabled
@@ -102,7 +101,6 @@ vi.mock('@/services/contentService', async (importOriginal) => {
       generate: vi.fn(),
       create: vi.fn(),
       update: vi.fn(),
-      listSpecProducts: vi.fn(),
       verifySpecs: vi.fn(),
     },
   };
@@ -159,32 +157,12 @@ function createGenerateResult(bundleId: string, variationsTexts: string[]): Gene
   };
 }
 
-const SPEC_RESULT: SpecVerification = {
-  productId: 'tn-samsung-buds3pro',
-  results: [
-    {
-      claim: 'pin 6 giờ',
-      attribute: 'thoi_luong_pin',
-      label: 'DUNG',
-      sources: [{ id: 'd1', text: 'pin nghe nhạc 6 giờ' }],
-      quote: '6 giờ',
-      reason: 'Khớp với nguồn chính hãng',
-    },
-    { claim: 'chống nước ip99', attribute: 'chong_nuoc', label: 'SAI', sources: [], quote: '', reason: 'Nguồn ghi IP57' },
-    { claim: 'sạc 30 phút', attribute: 'sac', label: 'LECH', sources: [], quote: '', reason: 'Khác điều kiện đo' },
-    { claim: 'giá rẻ nhất', attribute: 'gia', label: 'CHUA_DU', sources: [], quote: '', reason: 'Không có nguồn' },
-  ],
-  verifiedAt: '2026-12-10T08:00:00.000Z',
-  verifierVersion: 'v-test',
-};
-
 describe('Nút Kiểm chứng thông số trong CustomerGenerator (Bước 40)', () => {
   let queryClient: QueryClient;
   const mockGenerate = contentService.generate as unknown as Mock<(payload: GenerateContentPayload) => Promise<GenerateContentResult>>;
   const mockCreate = contentService.create as unknown as Mock<(payload: CreateContentPayload) => Promise<UiContent>>;
   const mockUpdate = contentService.update as unknown as Mock<(id: string, payload: UpdateContentPayload) => Promise<UiContent>>;
-  const mockVerify = contentService.verifySpecs as unknown as Mock<(id: string, productId: string) => Promise<SpecVerification>>;
-  const mockListProducts = contentService.listSpecProducts as unknown as Mock<() => Promise<unknown[]>>;
+  const mockVerify = contentService.verifySpecs as unknown as Mock;
 
   beforeEach(() => {
     vi.resetAllMocks();
@@ -200,10 +178,6 @@ describe('Nút Kiểm chứng thông số trong CustomerGenerator (Bước 40)',
     mockUpdate.mockImplementation(async (id: string, payload: UpdateContentPayload) => (
       createDummyUiContent(id, payload.outputText || '', 'Bài viết')
     ));
-    mockListProducts.mockResolvedValue([
-      { id: 'tn-samsung-buds3pro', name: 'Samsung Galaxy Buds3 Pro', group: 'tai nghe', brand: 'Samsung' },
-    ]);
-    mockVerify.mockResolvedValue(SPEC_RESULT);
   });
 
   afterEach(() => {
@@ -223,79 +197,50 @@ describe('Nút Kiểm chứng thông số trong CustomerGenerator (Bước 40)',
     await waitFor(() => screen.getByRole('button', { name: /Kiểm chứng thông số/i }));
   };
 
-  const pickProduct = async () => {
-    const select = screen.getByLabelText('Mẫu sản phẩm để kiểm chứng') as HTMLSelectElement;
-    await waitFor(() => expect(select.options.length).toBeGreaterThan(1));
+  const clickVerify = async () => {
     await act(async () => {
-      fireEvent.change(select, { target: { value: 'tn-samsung-buds3pro' } });
+      fireEvent.click(screen.getByRole('button', { name: /Kiểm chứng thông số/i }));
     });
   };
 
-  it('V01: nút bị khóa khi chưa chọn mẫu sản phẩm', async () => {
+  it('V01: trang tạo quảng cáo chỉ có nút mở tab Kiểm chứng, không chọn sản phẩm hay hiện kết quả tại đây', async () => {
     await renderAndGenerate();
-    const button = screen.getByRole('button', { name: /Kiểm chứng thông số/i }) as HTMLButtonElement;
-    expect(button.disabled).toBe(true);
-    await pickProduct();
-    expect(button.disabled).toBe(false);
+    expect(screen.queryByLabelText('Mẫu sản phẩm để kiểm chứng')).toBeNull();
+    expect((screen.getByRole('button', { name: /Kiểm chứng thông số/i }) as HTMLButtonElement).disabled).toBe(false);
   });
 
-  it('V02: chưa lưu thì lưu phiên bản đang chọn thành bài riêng trước rồi kiểm theo mã bài đó, không kiểm bản gộp', async () => {
+  it('V02: chưa lưu thì lưu phiên bản đang chọn thành bài riêng rồi mở tab Kiểm chứng với bài đó, không dùng bản gộp', async () => {
     await renderAndGenerate();
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: /Phiên bản 2/i }));
     });
-    await pickProduct();
-    await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: /Kiểm chứng thông số/i }));
-    });
+    await clickVerify();
 
-    await waitFor(() => expect(mockVerify).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(mockNavigate).toHaveBeenCalledWith('/verify?contentId=article-created-1'));
     expect(mockCreate).toHaveBeenCalledTimes(1);
     expect(mockCreate.mock.calls[0][0].outputText).toContain('Bản hai');
-    expect(mockVerify).toHaveBeenCalledWith('article-created-1', 'tn-samsung-buds3pro');
-    expect(mockVerify).not.toHaveBeenCalledWith('bundle-ai-origin-001', expect.anything());
-    expect(mockNavigate).not.toHaveBeenCalled();
-
-    // Bảng kết quả: luôn có chữ tên nhãn
-    await waitFor(() => screen.getByText('pin 6 giờ'));
-    expect(screen.getAllByText('Đúng').length).toBeGreaterThan(0);
-    expect(screen.getAllByText('Sai').length).toBeGreaterThan(0);
-    expect(screen.getAllByText('Lệch điều kiện').length).toBeGreaterThan(0);
-    expect(screen.getAllByText('Chưa đủ thông tin').length).toBeGreaterThan(0);
-
-    // Xem nguồn và lý do
-    expect(screen.queryByText(/Khớp với nguồn chính hãng/)).toBeNull();
-    fireEvent.click(screen.getAllByRole('button', { name: /Xem nguồn và lý do/i })[0]);
-    expect(screen.getByText(/Khớp với nguồn chính hãng/)).toBeTruthy();
-    expect(screen.getByText(/pin nghe nhạc 6 giờ/)).toBeTruthy();
+    expect(mockNavigate).toHaveBeenCalledTimes(1);
+    expect(mockVerify).not.toHaveBeenCalled();
   });
 
-  it('V03: đã lưu thành bài riêng thì cập nhật bài đó (không tạo mới) rồi kiểm', async () => {
+  it('V03: đã lưu thành bài riêng thì cập nhật bài đó (không tạo mới) rồi mở lại đúng bài', async () => {
     await renderAndGenerate();
-    await pickProduct();
-    const verifyButton = () => screen.getByRole('button', { name: /Kiểm chứng thông số/i });
-    await act(async () => {
-      fireEvent.click(verifyButton());
-    });
-    await waitFor(() => expect(mockVerify).toHaveBeenCalledTimes(1));
-    await act(async () => {
-      fireEvent.click(verifyButton());
-    });
-    await waitFor(() => expect(mockVerify).toHaveBeenCalledTimes(2));
+    await clickVerify();
+    await waitFor(() => expect(mockNavigate).toHaveBeenCalledTimes(1));
+    await clickVerify();
+    await waitFor(() => expect(mockNavigate).toHaveBeenCalledTimes(2));
     expect(mockCreate).toHaveBeenCalledTimes(1);
     expect(mockUpdate).toHaveBeenCalledTimes(1);
     expect(mockUpdate.mock.calls[0][0]).toBe('article-created-1');
+    expect(mockNavigate.mock.calls.map(([to]) => to)).toEqual(Array(2).fill('/verify?contentId=article-created-1'));
   });
 
-  it('V04: dịch vụ lỗi thì báo toast, không có bảng kết quả, nút dùng lại được', async () => {
-    mockVerify.mockRejectedValue(new Error('Dịch vụ kiểm chứng thông số quá thời gian chờ'));
+  it('V04: lưu bài lỗi thì báo toast, không rời trang, nút dùng lại được', async () => {
+    mockCreate.mockRejectedValue(new Error('Mất kết nối'));
     await renderAndGenerate();
-    await pickProduct();
-    await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: /Kiểm chứng thông số/i }));
-    });
-    await waitFor(() => expect(mockToastError).toHaveBeenCalledWith('Dịch vụ kiểm chứng thông số quá thời gian chờ'));
-    expect(screen.queryByText('pin 6 giờ')).toBeNull();
+    await clickVerify();
+    await waitFor(() => expect(mockToastError).toHaveBeenCalledWith('Mất kết nối'));
+    expect(mockNavigate).not.toHaveBeenCalled();
     expect((screen.getByRole('button', { name: /Kiểm chứng thông số/i }) as HTMLButtonElement).disabled).toBe(false);
   });
 });

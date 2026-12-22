@@ -19,8 +19,7 @@ import { Markdown } from '@/app/components/common/Markdown';
 import { looksLikeHtml, sanitizeHtml } from '@/lib/richText';
 import { tinymceBaseInit, tinymceEditorProps } from '@/lib/tinymce';
 import { EDITORIAL_EDITOR_CONTENT_STYLE } from '@/lib/editorialContentStyles';
-import type { GeneratedPlagiarism, SpecProduct, SpecVerification } from '@/services/contentService';
-import { SpecVerificationPanel } from '@/app/components/generator/SpecVerificationPanel';
+import type { GeneratedPlagiarism } from '@/services/contentService';
 import { EditorialEmptyState } from '@/app/components/EditorialArtwork';
 
 interface Props {
@@ -38,11 +37,7 @@ interface Props {
   onSave: (text: string) => void;
   onDownload: (text: string) => void;
   onRegenerate: () => void;
-  specProducts?: SpecProduct[];
-  specProductsError?: boolean;
-  isVerifyingSpecs?: boolean;
-  specVerification?: SpecVerification | null;
-  onVerifySpecs?: (text: string, productId: string) => void;
+  onVerifySpecs?: (text: string) => void;
 }
 
 const VIEW_MODES = [
@@ -88,14 +83,9 @@ export function GeneratorResults({
   onSave,
   onDownload,
   onRegenerate,
-  specProducts = [],
-  specProductsError = false,
-  isVerifyingSpecs = false,
-  specVerification = null,
   onVerifySpecs,
 }: Props) {
   const [viewMode, setViewMode] = useState<'edit' | 'preview'>('preview');
-  const [specProductId, setSpecProductId] = useState('');
   const activeResult = results[selectedResult] || '';
   const activeQuality = Number.isFinite(qualityScores[selectedResult]) ? qualityScores[selectedResult] : 0;
   const externalSimilarity = Math.round(plagiarism?.externalSimilarityScore ?? plagiarism?.similarityScore ?? 0);
@@ -241,36 +231,6 @@ export function GeneratorResults({
                   </div>
                 )}
 
-                {onVerifySpecs && (
-                  <div className="mt-4 rounded-md border border-border bg-muted/40 p-3">
-                    <p className="mb-2 text-xs text-muted-foreground">So từng thông số trong bài với trang chính hãng của mẫu bạn chọn.</p>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <select
-                        aria-label="Mẫu sản phẩm để kiểm chứng"
-                        className="h-9 min-w-0 flex-1 basis-44 rounded-md border border-border bg-card px-2 text-sm"
-                        value={specProductId}
-                        disabled={isSaving || isVerifyingSpecs}
-                        onChange={(event) => setSpecProductId(event.target.value)}
-                      >
-                        <option value="">
-                          {specProductsError ? 'Không tải được danh sách mẫu' : 'Chọn mẫu sản phẩm'}
-                        </option>
-                        {specProducts.map(product => (
-                          <option key={product.id} value={product.id}>{product.name}</option>
-                        ))}
-                      </select>
-                      <Button
-                        size="sm"
-                        className="h-9 shrink-0"
-                        disabled={!specProductId || isSaving || isVerifyingSpecs}
-                        onClick={() => onVerifySpecs(activeResult, specProductId)}
-                      >
-                        <ShieldCheck className="mr-1 h-4 w-4" /> {isVerifyingSpecs ? 'Đang kiểm chứng...' : 'Kiểm chứng thông số'}
-                      </Button>
-                    </div>
-                  </div>
-                )}
-
                 <Separator className="my-4" />
 
                 <div className="flex flex-wrap gap-2">
@@ -288,11 +248,15 @@ export function GeneratorResults({
                   </Button>
                 </div>
 
-                {specVerification && (
-                  <div className="mt-4">
-                    <SpecVerificationPanel verification={specVerification} />
+                {onVerifySpecs && (
+                  <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-md border border-border bg-muted/40 p-3">
+                    <p className="min-w-0 flex-1 basis-48 text-xs text-muted-foreground">Bài có nêu thông số? Lưu bài và so với trang chính hãng của sản phẩm.</p>
+                    <Button size="sm" className="shrink-0" disabled={isSaving} onClick={() => onVerifySpecs(activeResult)}>
+                      <ShieldCheck className="mr-1 h-4 w-4" /> Kiểm chứng thông số
+                    </Button>
                   </div>
                 )}
+
               </Card>
             )}
           </>
