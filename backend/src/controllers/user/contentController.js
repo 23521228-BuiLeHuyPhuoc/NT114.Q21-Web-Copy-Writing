@@ -1,4 +1,5 @@
 const contentService = require('../../services/contentService');
+const specProductService = require('../../services/specProductService');
 const specVerificationService = require('../../services/specVerificationService');
 const asyncHandler = require('../../utils/asyncHandler');
 
@@ -106,7 +107,7 @@ const verifySpecs = asyncHandler(async (req, res) => {
 });
 
 const listSpecProducts = asyncHandler(async (req, res) => {
-  const items = await specVerificationService.listProductSamples();
+  const items = await specProductService.listProducts(req.user._id);
 
   return res.status(200).json({
     success: true,

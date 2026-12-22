@@ -123,9 +123,11 @@ async function verifySpecs(userId, contentId, productId) {
     throw createError(400, 'Bài không có nội dung để kiểm chứng');
   }
 
+  // require tại chỗ: specProductService cũng dùng tệp này
+  const product = await require('./specProductService').toVerifierProduct(userId, productId);
   const data = await callVerifier('/kiem-chung', {
     method: 'POST',
-    body: { van_ban: text, ma_mau: productId },
+    body: { van_ban: text, ...product },
   });
   if (!data || !Array.isArray(data.ket_qua)) {
     throw createError(502, 'Dịch vụ kiểm chứng thông số trả dữ liệu không hợp lệ');
