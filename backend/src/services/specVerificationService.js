@@ -2,6 +2,7 @@ const Content = require('../models/Content');
 const createError = require('../utils/createError');
 
 const SPEC_VERIFIER_TIMEOUT_MS = 180000; // P kiểm 10 tuyên bố mất 30–110 giây (Bước 40 KLTN)
+const MAX_TEXT_LENGTH = 20000; // bằng giới hạn van_ban của dịch vụ
 const NAMED_ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
 
 function getVerifierBaseUrl() {
@@ -12,19 +13,30 @@ function getVerifierBaseUrl() {
   return url;
 }
 
+// Mã ký tự không hợp lệ (&#99999999;) thì giữ nguyên chữ, thay vì để String.fromCodePoint ném lỗi thành 500.
+function decodeCodePoint(match, code) {
+  return Number.isInteger(code) && code >= 0 && code <= 0x10ffff ? String.fromCodePoint(code) : match;
+}
+
 // Nội dung bài lưu dạng HTML: bỏ thẻ, giải mã thực thể rồi đổi sang chữ thường trước khi gửi dịch vụ.
 function htmlToLowerText(html) {
   return String(html || '')
     .replace(/<(br|\/p|\/div|\/li|\/h[1-6]|\/tr)\b[^>]*>/gi, '\n')
     .replace(/<[^>]+>/g, ' ')
-    .replace(/&#(\d+);/g, (_, code) => String.fromCodePoint(Number(code)))
-    .replace(/&#x([0-9a-f]+);/gi, (_, code) => String.fromCodePoint(parseInt(code, 16)))
+    .replace(/&#(\d+);/g, (match, code) => decodeCodePoint(match, Number(code)))
+    .replace(/&#x([0-9a-f]+);/gi, (match, code) => decodeCodePoint(match, parseInt(code, 16)))
     .replace(/&([a-z]+);/gi, (match, name) => NAMED_ENTITIES[name.toLowerCase()] ?? match)
     .replace(/[ \t ]+/g, ' ')
     .replace(/ *\n */g, '\n')
     .replace(/\n{3,}/g, '\n\n')
     .trim()
     .toLowerCase();
+}
+
+// Người dùng có thể gõ chữ thường có dấu "<" ("sạc <30 phút, pin >10 giờ"). Đổi dấu "<" không mở đầu một thẻ thành &lt;
+// để bước bỏ thẻ không xóa mất đoạn chữ nằm giữa hai dấu.
+function escapeLooseAngleBrackets(text) {
+  return String(text || '').replace(/<(?!\/?[a-z!][^<>]*>)/gi, '&lt;');
 }
 
 async function callVerifier(path, { method = 'GET', body } = {}) {
@@ -57,7 +69,10 @@ async function callVerifier(path, { method = 'GET', body } = {}) {
     } catch {
       detail = '';
     }
-    throw createError(502, `Dịch vụ kiểm chứng thông số trả lỗi (${response.status})${detail ? `: ${detail}` : ''}`);
+    const error = createError(502, `Dịch vụ kiểm chứng thông số trả lỗi (${response.status})${detail ? `: ${detail}` : ''}`);
+    error.verifierStatus = response.status;
+    error.verifierDetail = detail;
+    throw error;
   }
 
   try {
@@ -112,6 +127,36 @@ function normalizeResult(item) {
   };
 }
 
+// Dùng chung cho bài đã lưu và văn bản tự nhập: tra sản phẩm, gọi dịch vụ, đổi kết quả. Không ghi cơ sở dữ liệu.
+async function runVerification(userId, text, productId) {
+  // require tại chỗ: specProductService cũng dùng tệp này
+  const product = await require('./specProductService').toVerifierProduct(userId, productId);
+
+  let data;
+  try {
+    data = await callVerifier('/kiem-chung', {
+      method: 'POST',
+      body: { van_ban: text, ...product },
+    });
+  } catch (error) {
+    // Dịch vụ trả 422 kèm một câu khi không có sản phẩm; 422 kèm danh sách là thân gửi sai mẫu, tức lỗi của hệ thống.
+    if (error.verifierStatus === 422 && error.verifierDetail) {
+      throw createError(422, 'Không tìm thấy sản phẩm này để đối chiếu, hãy chọn lại sản phẩm rồi kiểm lại');
+    }
+    throw error;
+  }
+  if (!data || !Array.isArray(data.ket_qua)) {
+    throw createError(502, 'Dịch vụ kiểm chứng thông số trả dữ liệu không hợp lệ');
+  }
+
+  return {
+    productId,
+    results: data.ket_qua.map(normalizeResult),
+    verifiedAt: new Date(),
+    verifierVersion: data.phien_ban_he_thong || '',
+  };
+}
+
 async function verifySpecs(userId, contentId, productId) {
   const content = await Content.findOne({ _id: contentId, userId, isDeleted: { $ne: true } });
   if (!content) {
@@ -123,32 +168,34 @@ async function verifySpecs(userId, contentId, productId) {
     throw createError(400, 'Bài không có nội dung để kiểm chứng');
   }
 
-  // require tại chỗ: specProductService cũng dùng tệp này
-  const product = await require('./specProductService').toVerifierProduct(userId, productId);
-  const data = await callVerifier('/kiem-chung', {
-    method: 'POST',
-    body: { van_ban: text, ...product },
-  });
-  if (!data || !Array.isArray(data.ket_qua)) {
-    throw createError(502, 'Dịch vụ kiểm chứng thông số trả dữ liệu không hợp lệ');
-  }
-
-  content.specVerification = {
-    productId,
-    results: data.ket_qua.map(normalizeResult),
-    verifiedAt: new Date(),
-    verifierVersion: data.phien_ban_he_thong || '',
-  };
+  content.specVerification = await runVerification(userId, text, productId);
   await content.save();
 
   return content.specVerification;
 }
 
+async function verifyText(userId, rawText, productId) {
+  const text = htmlToLowerText(escapeLooseAngleBrackets(rawText));
+  if (!text) {
+    throw createError(400, 'Hãy nhập đoạn văn bản cần kiểm chứng');
+  }
+  if (text.length > MAX_TEXT_LENGTH) {
+    throw createError(
+      400,
+      `Văn bản dài ${text.length.toLocaleString('vi-VN')} ký tự, tối đa là ${MAX_TEXT_LENGTH.toLocaleString('vi-VN')}. Hãy bỏ bớt hoặc chia thành nhiều phần`,
+    );
+  }
+
+  return runVerification(userId, text, productId);
+}
+
 module.exports = {
+  MAX_TEXT_LENGTH,
   SPEC_VERIFIER_TIMEOUT_MS,
   callVerifier,
   htmlToLowerText,
   listProductSamples,
   normalizeResult,
   verifySpecs,
+  verifyText,
 };
