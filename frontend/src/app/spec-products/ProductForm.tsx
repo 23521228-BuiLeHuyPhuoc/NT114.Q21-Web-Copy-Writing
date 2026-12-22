@@ -44,7 +44,8 @@ export function ProductForm({ product, groups, onSaved, onCancel }: Props) {
 
   const changes = pickChanges(values, saved);
   const isDirty = Object.keys(changes).length > 0;
-  const isDocumentSaved = Boolean(product) && !('text' in changes) && !('group' in changes);
+  // Chữ không đổi thì máy chủ giữ nguyên các đoạn đang lưu, nên không cần xem trước lại.
+  const isDocumentSaved = Boolean(product) && !('text' in changes);
   const currentPreview = previewed?.text === values.text && previewed.group === values.group ? previewed.result : null;
   // Không cho lưu tài liệu chưa xem trước; tài liệu không tách được đoạn nào thì máy chủ cũng từ chối.
   const canSave = isDocumentSaved || Boolean(currentPreview?.passageCount);

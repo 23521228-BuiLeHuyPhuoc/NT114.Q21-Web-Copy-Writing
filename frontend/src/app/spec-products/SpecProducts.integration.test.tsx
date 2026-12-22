@@ -368,13 +368,14 @@ describe('Trang Sản phẩm đối chiếu', () => {
   });
 
   describe('sửa và xóa', () => {
-    it('chỉ đổi tên thì lưu luôn và chỉ gửi tên', async () => {
+    it('đổi tên và nhóm thì lưu luôn, chỉ gửi hai trường đó', async () => {
       renderPage('?edit=cua-toi');
       fireEvent.change(await screen.findByLabelText('Tên sản phẩm'), { target: { value: 'Đệ Nhì' } });
+      fireEvent.click(screen.getByRole('radio', { name: 'Đồng hồ' }));
       expect(textBox().value).toBe(DOCUMENT);
       press('Lưu thay đổi');
       await waitFor(() => expect(address.visited).toEqual(['/spec-products?id=cua-toi']));
-      expect(update).toHaveBeenCalledExactlyOnceWith('cua-toi', { name: 'Đệ Nhì' });
+      expect(update).toHaveBeenCalledExactlyOnceWith('cua-toi', { name: 'Đệ Nhì', group: 'dong_ho' });
       expect(preview).not.toHaveBeenCalled();
       expect(await screen.findByRole('heading', { level: 1, name: 'Đệ Nhì' })).toBeTruthy();
     });
