@@ -45,6 +45,26 @@ interface Props {
   onVerifySpecs?: (text: string, productId: string) => void;
 }
 
+const VIEW_MODES = [
+  { mode: 'preview', label: 'Xem trước', icon: Eye },
+  { mode: 'edit', label: 'Chỉnh sửa', icon: Pencil },
+] as const;
+
+const OWN_SIMILARITY_NOTICE = 45;
+const TONE_GOOD = 'border-success/40 bg-success/10 text-success';
+const TONE_WARN = 'border-warning/50 bg-warning/15 text-warning-foreground';
+const TONE_BAD = 'border-destructive/40 bg-destructive/10 text-destructive';
+
+function qualityTone(score: number) {
+  if (score >= 70) return TONE_GOOD;
+  return score >= 40 ? TONE_WARN : TONE_BAD;
+}
+
+function plagiarismTone(score: number) {
+  if (score >= 45) return TONE_BAD;
+  return score >= 20 ? TONE_WARN : TONE_GOOD;
+}
+
 function countWords(text: string) {
   return text
     .replace(/<[^>]+>/g, ' ')
@@ -78,6 +98,8 @@ export function GeneratorResults({
   const [specProductId, setSpecProductId] = useState('');
   const activeResult = results[selectedResult] || '';
   const activeQuality = Number.isFinite(qualityScores[selectedResult]) ? qualityScores[selectedResult] : 0;
+  const externalSimilarity = Math.round(plagiarism?.externalSimilarityScore ?? plagiarism?.similarityScore ?? 0);
+  const ownSimilarity = Math.round(plagiarism?.ownSimilarityScore ?? 0);
 
   useEffect(() => {
     if (!isGenerating && results.length > 0) {
@@ -134,87 +156,60 @@ export function GeneratorResults({
                   }`}
                 >
                   Phiên bản {i + 1}
-                  {Number.isFinite(qualityScores[i]) && <span className="ml-1.5 text-xs opacity-80">CL {qualityScores[i]}%</span>}
+                  {Number.isFinite(qualityScores[i]) && <span className="ml-1.5 text-xs opacity-80" title="Điểm chất lượng">{qualityScores[i]}%</span>}
                 </button>
               ))}
             </div>
 
             {activeResult && (
               <Card className="manuscript-results gap-0 border border-border p-5 shadow-lift md:p-6">
-                <div className="mb-4 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <div className="border border-primary bg-primary/10 px-3 py-1 text-xs font-bold text-primary">
-                      Chất lượng: {activeQuality}%
-                    </div>
-                    {plagiarism && (
-                      <div className={`border px-3 py-1 text-xs font-bold ${
-                        plagiarism.similarityScore >= 45
-                          ? 'border-destructive/40 bg-destructive/10 text-destructive'
-                          : plagiarism.similarityScore >= 20
-                            ? 'border-warning/50 bg-warning/15 text-warning-foreground'
-                            : 'border-success/40 bg-success/10 text-success'
-                      }`}>
-                        Đạo văn: {Math.round(plagiarism.similarityScore)}%
-                      </div>
-                    )}
-                    <span className="text-xs text-muted-foreground">{countWords(activeResult)} từ</span>
-                    {onVerifySpecs && (
-                      <div className="flex flex-wrap items-center gap-2">
-                        <select
-                          aria-label="Mẫu sản phẩm để kiểm chứng"
-                          className="h-8 max-w-56 border border-border bg-card px-2 text-xs"
-                          value={specProductId}
-                          disabled={isSaving || isVerifyingSpecs}
-                          onChange={(event) => setSpecProductId(event.target.value)}
-                        >
-                          <option value="">
-                            {specProductsError ? 'Không tải được danh sách mẫu' : 'Chọn mẫu sản phẩm'}
-                          </option>
-                          {specProducts.map(product => (
-                            <option key={product.id} value={product.id}>{product.name}</option>
-                          ))}
-                        </select>
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          disabled={!specProductId || isSaving || isVerifyingSpecs}
-                          onClick={() => onVerifySpecs(activeResult, specProductId)}
-                        >
-                          <ShieldCheck className="w-4 h-4 mr-1" /> {isVerifyingSpecs ? 'Đang kiểm chứng...' : 'Kiểm chứng thông số'}
-                        </Button>
-                      </div>
-                    )}
-                  </div>
-                  <div className="flex flex-wrap items-center gap-1">
-                    <div className="mr-1 flex flex-wrap items-center gap-1 border border-border bg-muted p-0.5">
+                {/* Cột kết quả hẹp hơn cửa sổ nhiều nên không chia hàng theo md:, mỗi nhóm nằm trên một hàng riêng. */}
+                <div className="mb-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+                  <div role="group" aria-label="Chế độ xem bài" className="inline-flex shrink-0 rounded-md border border-border bg-muted p-0.5">
+                    {VIEW_MODES.map(({ mode, label, icon: ModeIcon }) => (
                       <button
-                        onClick={() => setViewMode('preview')}
-                        className={`px-2 py-1 rounded-md text-xs font-medium flex items-center gap-1 transition-colors ${
-                          viewMode === 'preview'
+                        key={mode}
+                        type="button"
+                        aria-pressed={viewMode === mode}
+                        onClick={() => setViewMode(mode)}
+                        className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded px-3 py-1.5 text-xs font-semibold transition-colors ${
+                          viewMode === mode
                             ? 'bg-card text-foreground shadow-sm'
                             : 'text-muted-foreground hover:text-foreground/80'
                         }`}
                       >
-                        <Eye className="w-3 h-3" /> Xem trước
+                        <ModeIcon className="h-3.5 w-3.5" /> {label}
                       </button>
-                      <button
-                        onClick={() => setViewMode('edit')}
-                        className={`px-2 py-1 rounded-md text-xs font-medium flex items-center gap-1 transition-colors ${
-                          viewMode === 'edit'
-                            ? 'bg-card text-foreground shadow-sm'
-                            : 'text-muted-foreground hover:text-foreground/80'
-                        }`}
-                      >
-                        <Pencil className="w-3 h-3" /> Chỉnh sửa
-                      </button>
-                    </div>
-                    <button className="p-1.5 hover:bg-muted rounded" onClick={() => toast.success('Đã đánh giá tốt!')}>
-                      <ThumbsUp className="w-4 h-4 text-muted-foreground" />
+                    ))}
+                  </div>
+                  <div className="flex shrink-0 items-center gap-1">
+                    <span className="mr-1 whitespace-nowrap text-xs text-muted-foreground">{countWords(activeResult)} từ</span>
+                    <button type="button" aria-label="Đánh giá tốt" className="rounded p-1.5 hover:bg-muted" onClick={() => toast.success('Đã đánh giá tốt!')}>
+                      <ThumbsUp className="h-4 w-4 text-muted-foreground" />
                     </button>
-                    <button className="p-1.5 hover:bg-muted rounded" onClick={() => toast.success('Cảm ơn phản hồi!')}>
-                      <ThumbsDown className="w-4 h-4 text-muted-foreground" />
+                    <button type="button" aria-label="Đánh giá chưa tốt" className="rounded p-1.5 hover:bg-muted" onClick={() => toast.success('Cảm ơn phản hồi!')}>
+                      <ThumbsDown className="h-4 w-4 text-muted-foreground" />
                     </button>
                   </div>
+                </div>
+
+                <div className="mb-4 flex flex-wrap items-center gap-2">
+                  <div className={`whitespace-nowrap rounded border px-2.5 py-1 text-xs font-bold ${qualityTone(activeQuality)}`}>
+                    Chất lượng: {activeQuality}%
+                  </div>
+                  {plagiarism && (
+                    <div className={`whitespace-nowrap rounded border px-2.5 py-1 text-xs font-bold ${plagiarismTone(externalSimilarity)}`}>
+                      Đạo văn: {externalSimilarity}%
+                    </div>
+                  )}
+                  {ownSimilarity >= OWN_SIMILARITY_NOTICE && (
+                    <div
+                      className="whitespace-nowrap rounded border border-border bg-muted px-2.5 py-1 text-xs font-medium text-muted-foreground"
+                      title="So với các bài đã lưu của chính bạn, không tính là đạo văn"
+                    >
+                      Giống bài cũ của bạn: {ownSimilarity}%
+                    </div>
+                  )}
                 </div>
 
                 {viewMode === 'edit' ? (
@@ -243,6 +238,36 @@ export function GeneratorResults({
                     ) : (
                       <Markdown>{activeResult}</Markdown>
                     )}
+                  </div>
+                )}
+
+                {onVerifySpecs && (
+                  <div className="mt-4 rounded-md border border-border bg-muted/40 p-3">
+                    <p className="mb-2 text-xs text-muted-foreground">So từng thông số trong bài với trang chính hãng của mẫu bạn chọn.</p>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <select
+                        aria-label="Mẫu sản phẩm để kiểm chứng"
+                        className="h-9 min-w-0 flex-1 basis-44 rounded-md border border-border bg-card px-2 text-sm"
+                        value={specProductId}
+                        disabled={isSaving || isVerifyingSpecs}
+                        onChange={(event) => setSpecProductId(event.target.value)}
+                      >
+                        <option value="">
+                          {specProductsError ? 'Không tải được danh sách mẫu' : 'Chọn mẫu sản phẩm'}
+                        </option>
+                        {specProducts.map(product => (
+                          <option key={product.id} value={product.id}>{product.name}</option>
+                        ))}
+                      </select>
+                      <Button
+                        size="sm"
+                        className="h-9 shrink-0"
+                        disabled={!specProductId || isSaving || isVerifyingSpecs}
+                        onClick={() => onVerifySpecs(activeResult, specProductId)}
+                      >
+                        <ShieldCheck className="mr-1 h-4 w-4" /> {isVerifyingSpecs ? 'Đang kiểm chứng...' : 'Kiểm chứng thông số'}
+                      </Button>
+                    </div>
                   </div>
                 )}
 

@@ -702,11 +702,32 @@ function envBoolean(name, fallback = false) {
   return String(value).toLowerCase() === 'true';
 }
 
+// Nguồn 'database' là các bài đã lưu của chính người dùng: viết lại bài cho cùng sản phẩm thì giống bài cũ, không phải đạo văn.
+// Tách riêng hai con số để giao diện không báo "đạo văn 100%" và không ép điểm chất lượng về 0.
+function splitSimilarityBySource(report) {
+  const matches = report.matches || [];
+  if (matches.length === 0) return { externalSimilarityScore: 0, ownSimilarityScore: 0 };
+
+  const rows = [
+    ...matches.map(match => ({ sourceType: match.sourceType, score: Number(match.score || 0) })),
+    ...(report.sources || []).map(source => ({ sourceType: source.sourceType, score: Number(source.plagiarismScore || 0) })),
+  ];
+  const highest = isOwn => rows
+    .filter(row => (row.sourceType === 'database') === isOwn)
+    .reduce((max, row) => Math.max(max, row.score), 0);
+
+  return {
+    externalSimilarityScore: Math.min(100, highest(false)),
+    ownSimilarityScore: Math.min(100, highest(true)),
+  };
+}
+
 function serializeGeneratedPlagiarism(report) {
   if (!report) return null;
   return {
     reportId: report.id || report._id || null,
     similarityScore: Number(report.similarityScore || 0),
+    ...splitSimilarityBySource(report),
     originalityScore: Number(report.originalityScore ?? 100),
     riskLevel: report.riskLevel || 'safe',
     summary: report.summary || '',

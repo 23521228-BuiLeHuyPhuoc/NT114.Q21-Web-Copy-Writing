@@ -178,6 +178,10 @@ export interface UiContent {
 export interface GeneratedPlagiarism {
   reportId: string | null;
   similarityScore: number;
+  /** Giống nguồn bên ngoài (đây mới là đạo văn). Backend cũ không trả trường này. */
+  externalSimilarityScore?: number;
+  /** Giống các bài đã lưu của chính người dùng. */
+  ownSimilarityScore?: number;
   originalityScore: number;
   riskLevel: 'safe' | 'review' | 'high' | 'critical';
   summary: string;

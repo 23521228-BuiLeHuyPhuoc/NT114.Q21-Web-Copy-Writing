@@ -488,7 +488,9 @@ export function CustomerGenerator() {
 
       const splitResults = splitGeneratedVariations(result.content.content, variations)
         .map(formatGeneratedCopyForTinyMce);
-      const plagiarismSimilarity = result.plagiarism?.similarityScore ?? result.content.plagiarismScore;
+      const plagiarismSimilarity = result.plagiarism?.externalSimilarityScore
+        ?? result.plagiarism?.similarityScore
+        ?? result.content.plagiarismScore;
       setResults(splitResults);
       setQualityScores(splitResults.map((text) => scoreGeneratedContent({
         text,
@@ -674,7 +676,7 @@ export function CustomerGenerator() {
         tone,
         industry,
         length: contentLength,
-        plagiarismSimilarity: plagiarism?.similarityScore,
+        plagiarismSimilarity: plagiarism?.externalSimilarityScore ?? plagiarism?.similarityScore,
       })
       : score)));
   };
