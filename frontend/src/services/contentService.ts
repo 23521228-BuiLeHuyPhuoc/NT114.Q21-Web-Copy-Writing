@@ -56,6 +56,20 @@ export interface UpdateContentPayload {
 
 export type SpecLabel = 'DUNG' | 'SAI' | 'LECH' | 'CHUA_DU';
 
+export interface SpecSide {
+  value: string;
+  condition: string;
+}
+
+/** Lý do ngắn cho người dùng. Bài kiểm chứng từ bản cũ không có, khi đó dùng `reason`. */
+export interface SpecExplanation {
+  code: string;
+  summary: string;
+  suggestion: string;
+  ad: SpecSide | null;
+  source: SpecSide | null;
+}
+
 export interface SpecVerificationResult {
   claim: string;
   attribute: string;
@@ -63,6 +77,7 @@ export interface SpecVerificationResult {
   sources: { id: string; text: string }[];
   quote: string;
   reason: string;
+  explanation?: SpecExplanation | null;
 }
 
 export interface SpecVerification {

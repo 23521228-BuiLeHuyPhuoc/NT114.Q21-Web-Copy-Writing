@@ -31,6 +31,8 @@ const notificationRoutes = require('./routes/user/notificationRoutes');
 const plagiarismRoutes = require('./routes/user/plagiarismRoutes');
 const projectRoutes = require('./routes/user/projectRoutes');
 const publicSiteRoutes = require('./routes/user/publicSiteRoutes');
+const specProductRoutes = require('./routes/user/specProductRoutes');
+const specVerificationRoutes = require('./routes/user/specVerificationRoutes');
 const systemRoutes = require('./routes/user/systemRoutes');
 const userAuthRoutes = require('./routes/user/authRoutes');
 const templateRoutes = require('./routes/user/templateRoutes');
@@ -118,6 +120,8 @@ app.use('/api/generate-options', generateOptionRoutes);
 app.use('/api/notifications', notificationRoutes);
 app.use('/api/plagiarism', plagiarismRoutes);
 app.use('/api/projects', projectRoutes);
+app.use('/api/spec-products', specProductRoutes);
+app.use('/api/spec-verifications', specVerificationRoutes);
 app.use('/api/templates', templateRoutes);
 
 app.use(notFound);

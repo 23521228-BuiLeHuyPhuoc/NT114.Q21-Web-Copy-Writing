@@ -80,6 +80,23 @@ async function listProductSamples() {
   }));
 }
 
+function normalizeSide(side) {
+  return side ? { value: side.gia_tri || '', condition: side.dieu_kien || '' } : null;
+}
+
+// Lý do ngắn cho người dùng; dịch vụ bản cũ không trả trường này thì để null và giao diện dùng `reason`.
+function normalizeExplanation(explanation) {
+  if (!explanation?.tom_tat) return null;
+
+  return {
+    code: explanation.ma || '',
+    summary: explanation.tom_tat,
+    suggestion: explanation.goi_y || '',
+    ad: normalizeSide(explanation.quang_cao),
+    source: normalizeSide(explanation.hang),
+  };
+}
+
 function normalizeResult(item) {
   return {
     claim: item.tuyen_bo || '',
@@ -91,6 +108,7 @@ function normalizeResult(item) {
     })),
     quote: item.trich || '',
     reason: item.ly_do || '',
+    explanation: normalizeExplanation(item.giai_thich),
   };
 }
 
@@ -126,7 +144,9 @@ async function verifySpecs(userId, contentId, productId) {
 
 module.exports = {
   SPEC_VERIFIER_TIMEOUT_MS,
+  callVerifier,
   htmlToLowerText,
   listProductSamples,
+  normalizeResult,
   verifySpecs,
 };

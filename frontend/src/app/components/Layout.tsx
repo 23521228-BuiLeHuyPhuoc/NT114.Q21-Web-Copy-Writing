@@ -17,7 +17,7 @@ import {
   LayoutDashboard, Wand2, FileText, User,
   LogOut, Menu, CreditCard, Brain,
   FolderOpen, Bell, ScrollText,
-  FileCheck, ChevronDown, ShieldCheck, Settings,
+  FileCheck, ChevronDown, ShieldCheck, Settings, Package,
 } from 'lucide-react';
 import {
   ADMIN_MENU_ITEMS, getAdminRoleDef, getCustomerRoleDef, getPermissionForRoute, hasCustomerPermission, hasPermission,
@@ -66,6 +66,13 @@ export function Layout({ children }: LayoutProps) {
         { label: 'Dự án', icon: FolderOpen, path: '/projects' },
         { label: 'Mẫu copy', icon: ScrollText, path: '/templates' },
         { label: 'Kiểm tra đạo văn', icon: FileCheck, path: '/plagiarism-check' },
+      ],
+    },
+    {
+      label: 'Kiểm chứng',
+      items: [
+        { label: 'Kiểm chứng quảng cáo', icon: ShieldCheck, path: '/verify' },
+        { label: 'Sản phẩm đối chiếu', icon: Package, path: '/spec-products' },
       ],
     },
     {

@@ -8,6 +8,8 @@ export const BREADCRUMB_MAP: Record<string, string> = {
   '/templates': 'Templates',
   '/fine-tune': 'Fine-tuning',
   '/plagiarism-check': 'Plagiarism check',
+  '/verify': 'Kiểm chứng quảng cáo',
+  '/spec-products': 'Sản phẩm đối chiếu',
   '/profile': 'Profile',
   '/billing': 'Billing',
   '/notifications': 'Notifications',

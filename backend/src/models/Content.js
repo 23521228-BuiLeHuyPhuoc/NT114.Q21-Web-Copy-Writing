@@ -7,6 +7,22 @@ function countWords(text) {
     .filter(Boolean).length;
 }
 
+const specSideSchema = new mongoose.Schema(
+  { value: { type: String, default: '' }, condition: { type: String, default: '' } },
+  { _id: false },
+);
+
+const specExplanationSchema = new mongoose.Schema(
+  {
+    code: { type: String, default: '' },
+    summary: { type: String, default: '' },
+    suggestion: { type: String, default: '' },
+    ad: { type: specSideSchema, default: null },
+    source: { type: specSideSchema, default: null },
+  },
+  { _id: false },
+);
+
 const specResultSchema = new mongoose.Schema(
   {
     claim: { type: String, default: '' },
@@ -18,6 +34,7 @@ const specResultSchema = new mongoose.Schema(
     },
     quote: { type: String, default: '' },
     reason: { type: String, default: '' },
+    explanation: { type: specExplanationSchema, default: null },
   },
   { _id: false },
 );

@@ -199,6 +199,22 @@ function toId(value) {
   return value ? value.toString() : null;
 }
 
+function serializeSpecSide(side) {
+  return side ? { value: side.value || '', condition: side.condition || '' } : null;
+}
+
+function serializeSpecExplanation(explanation) {
+  if (!explanation?.summary) return null;
+
+  return {
+    code: explanation.code || '',
+    summary: explanation.summary,
+    suggestion: explanation.suggestion || '',
+    ad: serializeSpecSide(explanation.ad),
+    source: serializeSpecSide(explanation.source),
+  };
+}
+
 function serializeSpecVerification(specVerification) {
   if (!specVerification) return null;
 
@@ -211,6 +227,7 @@ function serializeSpecVerification(specVerification) {
       sources: (item.sources || []).map(source => ({ id: source.id, text: source.text })),
       quote: item.quote,
       reason: item.reason,
+      explanation: serializeSpecExplanation(item.explanation),
     })),
     verifiedAt: specVerification.verifiedAt,
     verifierVersion: specVerification.verifierVersion,
