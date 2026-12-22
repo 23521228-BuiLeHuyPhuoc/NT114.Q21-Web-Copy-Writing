@@ -53,19 +53,17 @@ function Results({ verification }: Props) {
         <>
           <div className="flex flex-wrap items-center gap-x-1.5 gap-y-2 text-foreground">
             <span className="font-semibold">{results.length} câu có thông số:</span>
-            {groups.map(({ label, count }, index) => (
-              <span key={label} className="inline-flex items-center">
-                <button
-                  type="button"
-                  aria-pressed={filter === label}
-                  title={`Chỉ xem câu ${LABEL_META[label].text.toLowerCase()}`}
-                  className={`min-h-8 rounded-sm border px-2 text-sm font-semibold outline-none transition-shadow hover:ring-1 hover:ring-current focus-visible:ring-[3px] focus-visible:ring-ring/50 ${LABEL_META[label].className} ${filter === label ? 'ring-2 ring-current' : ''}`}
-                  onClick={() => setFilter(current => (current === label ? null : label))}
-                >
-                  {count} {LABEL_META[label].text.toLowerCase()}
-                </button>
-                {index < groups.length - 1 ? ',' : '.'}
-              </span>
+            {groups.map(({ label, count }) => (
+              <button
+                key={label}
+                type="button"
+                aria-pressed={filter === label}
+                title={`Chỉ xem câu ${LABEL_META[label].text.toLowerCase()}`}
+                className={`min-h-8 rounded-sm border px-2 text-sm font-semibold outline-none transition-shadow hover:ring-1 hover:ring-current focus-visible:ring-[3px] focus-visible:ring-ring/50 ${LABEL_META[label].className} ${filter === label ? 'ring-2 ring-current' : ''}`}
+                onClick={() => setFilter(current => (current === label ? null : label))}
+              >
+                {count} {LABEL_META[label].text.toLowerCase()}
+              </button>
             ))}
             {filter && (
               <button
