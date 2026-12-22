@@ -82,7 +82,7 @@ function Results({ verification }: Props) {
         </>
       )}
 
-      <p className="text-xs leading-relaxed text-muted-foreground">Kết quả do hệ thống tự động đưa ra, bạn nên xem lại trước khi đăng.</p>
+      <p className="text-xs leading-relaxed text-muted-foreground">Kết quả do hệ thống tự động đưa ra và có thể bỏ sót câu, bạn nên đọc lại cả bài trước khi đăng.</p>
     </section>
   );
 }
