@@ -95,6 +95,9 @@ describe('CustomerContentDetail hiển thị kết quả kiểm chứng thông s
   beforeEach(() => {
     vi.resetAllMocks();
     activeTestId = 'art-detail-123';
+    contentService.listSpecProducts = vi.fn().mockResolvedValue([
+      { id: 'tn-samsung-buds3pro', name: 'Galaxy Buds3 Pro', group: 'tai_nghe', brand: 'Samsung' },
+    ]);
     queryClient = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
   });
 
@@ -110,7 +113,7 @@ describe('CustomerContentDetail hiển thị kết quả kiểm chứng thông s
       </QueryClientProvider>,
     );
 
-  it('S01: bài có kết quả đã lưu thì hiện bảng với chữ tên nhãn', async () => {
+  it('S01: bài có kết quả đã lưu thì hiện kết quả với chữ tên nhãn và tên sản phẩm', async () => {
     const specVerification: SpecVerification = {
       productId: 'tn-samsung-buds3pro',
       results: [
@@ -123,12 +126,13 @@ describe('CustomerContentDetail hiển thị kết quả kiểm chứng thông s
     renderDetail();
     await waitFor(() => screen.getByText('pin 6 giờ'));
     expect(screen.getByText('Lệch điều kiện')).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: /Xem nguồn và lý do/i }));
+    expect(await screen.findByText(/Galaxy Buds3 Pro/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Xem đoạn của hãng' }));
     expect(screen.getByText(/Khác điều kiện đo/)).toBeTruthy();
     expect(screen.getByText(/nguồn một/)).toBeTruthy();
   });
 
-  it('S02: bài chưa kiểm chứng thì không có bảng', async () => {
+  it('S02: bài chưa kiểm chứng thì không có kết quả', async () => {
     contentService.get = vi.fn().mockResolvedValue(createSampleDetail('art-detail-123', 'Bản thảo'));
     renderDetail();
     await waitFor(() => screen.getByText('Nội dung ban đầu'));
