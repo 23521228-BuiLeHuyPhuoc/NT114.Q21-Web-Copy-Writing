@@ -36,8 +36,9 @@ describe('SpecVerificationPanel', () => {
   it('xếp Sai, Lệch điều kiện, Chưa đủ thông tin, Đúng và tổng kết bằng lời', () => {
     renderPanel(verificationOf(result('DUNG', 'câu A'), result('CHUA_DU', 'câu B'), result('LECH', 'câu C'), result('SAI', 'câu D'), result('SAI', 'câu E')));
     expect(claims()).toEqual(['câu D', 'câu E', 'câu C', 'câu B', 'câu A']);
-    expect(screen.getByLabelText('Kết quả kiểm chứng thông số').textContent)
-      .toContain('5 câu có thông số:2 sai,1 lệch điều kiện,1 chưa đủ thông tin,1 đúng.');
+    expect(screen.getByText('5 câu có thông số:')).toBeTruthy();
+    expect(screen.getAllByTitle(/^Chỉ xem câu/).map(chip => chip.textContent))
+      .toEqual(['2 sai', '1 lệch điều kiện', '1 chưa đủ thông tin', '1 đúng']);
   });
 
   it('bấm nhãn để lọc, bấm lần nữa để xem lại tất cả', () => {
