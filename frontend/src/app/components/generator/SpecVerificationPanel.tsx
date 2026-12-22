@@ -1,22 +1,15 @@
 import { useState } from 'react';
 import type { SpecLabel, SpecVerification } from '@/services/contentService';
-
-// Màu chỉ hỗ trợ; tên nhãn luôn hiển thị bằng chữ.
-const LABEL_META: Record<SpecLabel, { text: string; className: string }> = {
-  DUNG: { text: 'Đúng', className: 'border-success/40 bg-success/10 text-success' },
-  SAI: { text: 'Sai', className: 'border-destructive/40 bg-destructive/10 text-destructive' },
-  LECH: { text: 'Lệch điều kiện', className: 'border-orange-500/50 bg-orange-500/15 text-orange-700' },
-  CHUA_DU: { text: 'Chưa đủ thông tin', className: 'border-border bg-muted text-muted-foreground' },
-};
-
-function getLabelMeta(label: string) {
-  return LABEL_META[label as SpecLabel] || LABEL_META.CHUA_DU;
-}
+import { useSpecProducts } from '@/hooks/queries/useContents';
+import { SpecResultItem } from '@/app/components/spec/SpecResultItem';
+import { CHECKABLE_SPECS, LABEL_META, LABEL_ORDER, sortResults, toKnownLabel } from '@/app/components/spec/specLabels';
 
 function formatVerifiedAt(value: string | null) {
-  if (!value) return '';
-  const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? value : date.toLocaleString('vi-VN');
+  const date = new Date(value || '');
+  if (Number.isNaN(date.getTime())) return '';
+  return new Intl.DateTimeFormat('vi-VN', {
+    hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric',
+  }).format(date);
 }
 
 interface Props {
@@ -24,96 +17,74 @@ interface Props {
 }
 
 export function SpecVerificationPanel({ verification }: Props) {
-  const [openRows, setOpenRows] = useState<Record<number, boolean>>({});
-  const { results } = verification;
-  const counts = results.reduce<Record<string, number>>((acc, item) => {
-    acc[item.label] = (acc[item.label] || 0) + 1;
-    return acc;
-  }, {});
+  // Kết quả mới thì bỏ bộ lọc và các phần đang mở của kết quả cũ.
+  return <Results key={`${verification.productId}|${verification.verifiedAt}`} verification={verification} />;
+}
+
+function Results({ verification }: Props) {
+  const [filter, setFilter] = useState<SpecLabel | null>(null);
+  const products = useSpecProducts();
+  const productName = products.data?.find(product => product.id === verification.productId)?.name;
+  const verifiedAt = formatVerifiedAt(verification.verifiedAt);
+
+  const results = sortResults(verification.results);
+  const groups = LABEL_ORDER
+    .map(label => ({ label, count: results.filter(item => toKnownLabel(item.label) === label).length }))
+    .filter(group => group.count > 0);
+  const visibleResults = filter ? results.filter(item => toKnownLabel(item.label) === filter) : results;
 
   return (
     <section aria-label="Kết quả kiểm chứng thông số" className="space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="font-semibold text-foreground">Kiểm chứng thông số</h3>
-        <span className="text-xs text-muted-foreground">
-          Mẫu: {verification.productId}
-          {verification.verifiedAt ? ` · ${formatVerifiedAt(verification.verifiedAt)}` : ''}
-        </span>
+      <div>
+        <h3 className="font-semibold text-foreground">Kết quả kiểm chứng</h3>
+        {(productName || verifiedAt) && (
+          <p className="mt-0.5 text-sm text-muted-foreground">
+            {[productName && `So với trang của hãng về ${productName}`, verifiedAt && `Kiểm lúc ${verifiedAt}`].filter(Boolean).join(' · ')}
+          </p>
+        )}
       </div>
 
       {results.length === 0 ? (
-        <p className="text-sm text-muted-foreground">Không tìm thấy tuyên bố thông số nào trong bài.</p>
+        <div className="rounded-md border border-border bg-card p-4 text-sm leading-relaxed">
+          <p className="font-semibold text-foreground">Bài này không có thông số nào hệ thống kiểm được</p>
+          <p className="mt-1 text-muted-foreground">Hệ thống kiểm được các câu có con số về {CHECKABLE_SPECS}.</p>
+        </div>
       ) : (
         <>
-          <div className="flex flex-wrap gap-2 text-xs">
-            {(Object.keys(LABEL_META) as SpecLabel[]).filter(label => counts[label]).map(label => (
-              <span key={label} className={`border px-2 py-0.5 font-bold ${LABEL_META[label].className}`}>
-                {LABEL_META[label].text}: {counts[label]}
+          <div className="flex flex-wrap items-center gap-x-1.5 gap-y-2 text-foreground">
+            <span className="font-semibold">{results.length} câu có thông số:</span>
+            {groups.map(({ label, count }, index) => (
+              <span key={label} className="inline-flex items-center">
+                <button
+                  type="button"
+                  aria-pressed={filter === label}
+                  title={`Chỉ xem câu ${LABEL_META[label].text.toLowerCase()}`}
+                  className={`min-h-8 rounded-sm border px-2 text-sm font-semibold outline-none transition-shadow hover:ring-1 hover:ring-current focus-visible:ring-[3px] focus-visible:ring-ring/50 ${LABEL_META[label].className} ${filter === label ? 'ring-2 ring-current' : ''}`}
+                  onClick={() => setFilter(current => (current === label ? null : label))}
+                >
+                  {count} {LABEL_META[label].text.toLowerCase()}
+                </button>
+                {index < groups.length - 1 ? ',' : '.'}
               </span>
             ))}
+            {filter && (
+              <button
+                type="button"
+                className="min-h-8 rounded-sm px-1 text-sm font-medium text-primary underline underline-offset-4 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                onClick={() => setFilter(null)}
+              >
+                Xem tất cả
+              </button>
+            )}
           </div>
 
-          <div className="overflow-x-auto">
-            <table className="w-full border-collapse text-sm">
-              <thead>
-                <tr className="border-b-2 border-foreground text-left text-xs text-muted-foreground">
-                  <th className="py-2 pr-3 font-semibold">Tuyên bố</th>
-                  <th className="py-2 pr-3 font-semibold">Kết quả</th>
-                  <th className="py-2 font-semibold">Nguồn và lý do</th>
-                </tr>
-              </thead>
-              <tbody>
-                {results.map((item, index) => {
-                  const meta = getLabelMeta(item.label);
-                  const isOpen = Boolean(openRows[index]);
-                  return (
-                    <tr key={index} className="border-b border-border align-top">
-                      <td className="py-2 pr-3">
-                        <p className="text-foreground">{item.claim}</p>
-                        {isOpen && (
-                          <div className="mt-2 space-y-2 border-l-2 border-primary bg-muted/40 p-3 text-xs">
-                            <p><span className="font-semibold">Lý do:</span> {item.reason || 'Không có'}</p>
-                            {item.quote && <p><span className="font-semibold">Trích:</span> {item.quote}</p>}
-                            <div>
-                              <p className="font-semibold">Đoạn nguồn chính hãng:</p>
-                              {item.sources.length === 0 ? (
-                                <p className="text-muted-foreground">Không có đoạn nguồn.</p>
-                              ) : (
-                                <ul className="mt-1 space-y-1">
-                                  {item.sources.map(source => (
-                                    <li key={source.id} className="text-foreground/80">
-                                      <span className="text-muted-foreground">[{source.id}]</span> {source.text}
-                                    </li>
-                                  ))}
-                                </ul>
-                              )}
-                            </div>
-                          </div>
-                        )}
-                      </td>
-                      <td className="py-2 pr-3">
-                        <span className={`inline-block whitespace-nowrap border px-2 py-0.5 text-xs font-bold ${meta.className}`}>
-                          {meta.text}
-                        </span>
-                      </td>
-                      <td className="py-2">
-                        <button
-                          type="button"
-                          className="text-xs font-medium text-primary underline underline-offset-2"
-                          aria-expanded={isOpen}
-                          onClick={() => setOpenRows(prev => ({ ...prev, [index]: !prev[index] }))}
-                        >
-                          {isOpen ? 'Ẩn nguồn và lý do' : 'Xem nguồn và lý do'}
-                        </button>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+          <ul className="space-y-3">
+            {visibleResults.map(item => <SpecResultItem key={results.indexOf(item)} item={item} />)}
+          </ul>
         </>
       )}
+
+      <p className="text-xs leading-relaxed text-muted-foreground">Kết quả do hệ thống tự động đưa ra, bạn nên xem lại trước khi đăng.</p>
     </section>
   );
 }
