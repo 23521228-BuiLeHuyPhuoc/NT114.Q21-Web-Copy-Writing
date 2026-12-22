@@ -134,7 +134,7 @@ export function ProductForm({ product, groups, onSaved, onCancel }: Props) {
 
             <DocumentField {...field('text')} onReadingFile={() => { preview.reset(); saving.reset(); }} />
 
-            <div className="grid gap-5 @2xl:grid-cols-2">
+            <div className="grid gap-5 @6xl:grid-cols-2">
               <TextField {...field('brand')} label="Hãng" isOptional placeholder="Ví dụ: Samsung" maxLength={BRAND_MAX_LENGTH} />
               <TextField {...field('sourceUrl')} label="Link trang của hãng" isOptional type="url" inputMode="url" placeholder="https://" />
             </div>
