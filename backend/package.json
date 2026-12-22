@@ -9,6 +9,7 @@
     "seed": "node src/utils/seed.js",
     "test": "node scripts/plagiarismScoringCheck.js && node scripts/smokeTest.js",
     "test:spec-verification": "node scripts/specVerificationRegressionTest.js",
+    "test:spec-product": "node scripts/specProductRegressionTest.js",
     "test:plagiarism": "node scripts/plagiarismScoringCheck.js",
     "test:smoke": "node scripts/smokeTest.js"
   },
